@@ -334,6 +334,11 @@ export const normalizePointsSource = (value: string): MemberPointsSource => {
     case 'expire':
     case 'expired':
       return 'expire';
+    // 后端 MemberPointsSource 新增 check_in（每日签到积分审计流水），
+    // 必须单独归一，否则会被 default 误标成「管理员调整」，与概览统计对不上。
+    case 'check_in':
+    case 'checkin':
+      return 'check_in';
     case 'admin_adjust':
     case 'adminadjust':
     case 'manual_adjust':

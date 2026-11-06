@@ -73,7 +73,10 @@ export const mapPointsRecord = (
     amount,
     type,
     source,
-    description: pickStringField(value, ['description', 'reason', 'remark', 'note']) || '管理员调整积分',
+    // 后端大多数流水都会下发 description；缺失兜底按来源区分，
+    // 避免签到流水在极端脏数据下被写成「管理员调整积分」。
+    description: pickStringField(value, ['description', 'reason', 'remark', 'note'])
+      || (source === 'check_in' ? '每日签到积分' : '管理员调整积分'),
     createdAt: normalizeTimestamp(isPlainObject(value) ? value.createdAt ?? value.createTime ?? value.time : undefined, Date.now()),
     expireAt: normalizeTimestamp(isPlainObject(value) ? value.expireAt : undefined, 0) || undefined,
   };

@@ -12,6 +12,7 @@ const MEMBER_POINTS_SOURCE_LABELS: Record<MemberPointsSource, string> = {
   deduct_payment: '抵扣消费',
   admin_adjust: '管理员调整',
   expire: '积分过期',
+  check_in: '每日签到',
 };
 
 type MemberPointsRecordAmountVariant = 'earn' | 'spend' | 'expire';

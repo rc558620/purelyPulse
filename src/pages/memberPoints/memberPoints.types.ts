@@ -8,7 +8,12 @@ type SafeNumber = ReturnType<typeof safeNum>;
 export type MemberPointsChangeType = 'earn' | 'spend' | 'expire';
 
 /** 积分记录来源 */
-export type MemberPointsSource = 'purchase_bonus' | 'deduct_payment' | 'admin_adjust' | 'expire';
+export type MemberPointsSource =
+  | 'purchase_bonus'
+  | 'deduct_payment'
+  | 'admin_adjust'
+  | 'expire'
+  | 'check_in';
 
 /** 积分调整方向 */
 export type MemberPointsAdjustDir = 'add' | 'subtract';
