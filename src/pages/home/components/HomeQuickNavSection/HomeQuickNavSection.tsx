@@ -2,7 +2,7 @@
 import { memo } from 'react';
 import { cx, isNonEmptyArray, safeNum } from '@utils/utils';
 import { ROUTE_PATHS } from '../../../../router/paths';
-import { IconHomeBan, IconHomeBeans, IconHomeChevronRight, IconHomeGrid, IconHomeMemberList, IconHomeMemberRecords, IconHomeMembershipSettings, IconHomeNewCustomerQuota, IconHomePayout, IconHomePoints, IconHomeReview, IconHomeSmsBroadcast } from '../HomeIcons/HomeIcons';
+import { IconHomeBan, IconHomeBeans, IconHomeGrid, IconHomeMemberList, IconHomeMemberRecords, IconHomeMembershipSettings, IconHomeNewCustomerQuota, IconHomePayout, IconHomePoints, IconHomeReview, IconHomeSmsBroadcast } from '../HomeIcons/HomeIcons';
 import styles from './HomeQuickNavSection.module.less';
 
 type HomeQuickNavTone = 'green' | 'purple' | 'amber' | 'blue' | 'red' | 'teal' | 'indigo' | 'cyan' | 'violet';
@@ -154,9 +154,6 @@ const HomeQuickNavSection = memo(({ pendingApplicationCount, onNavigate }: HomeQ
                     {pendingCount}
                   </span>
                 ) : null}
-                <div className={styles.quickNavArrow} aria-hidden="true">
-                  <IconHomeChevronRight />
-                </div>
               </button>
             ))
           : null}
