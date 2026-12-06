@@ -40,6 +40,9 @@ export interface RevenueDetailData {
   revenueTypes: RevenueTypeItem[];
   records: RevenueRecordItem[];
   totalRecords: number;
+  page: number;
+  pageSize: number;
+  hasMore: boolean;
 }
 
 export interface RevenueDetailQuery {
@@ -48,4 +51,6 @@ export interface RevenueDetailQuery {
   startDate: string | null;
   endDate: string | null;
   regionValues: string[];
+  page?: number;
+  pageSize?: number;
 }

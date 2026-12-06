@@ -250,6 +250,9 @@ export const createEmptyRevenueDetail = (): RevenueDetailData => ({
   revenueTypes: DEFAULT_REVENUE_TYPE_LABELS.map((label) => ({ label, value: 0 })),
   records: [],
   totalRecords: 0,
+  page: 1,
+  pageSize: 10,
+  hasMore: false,
 });
 
 const mapSummary = (response: unknown, period: RevenuePeriod): RevenueDetailSummary => {
@@ -351,6 +354,11 @@ const mapRecords = (response: unknown): RevenueRecordItem[] => {
 const mapRevenueDetail = (response: unknown, period: RevenuePeriod): RevenueDetailData => {
   const emptyData = createEmptyRevenueDetail();
   const records = mapRecords(response);
+  const totalRecords = pickNumberField(response, ['totalRecords', 'total', 'count', 'totalCount']) || records.length;
+  const page = Math.max(1, pickNumberField(response, ['page']) || 1);
+  const pageSize = Math.max(1, pickNumberField(response, ['pageSize']) || records.length || 10);
+  const rawHasMore = isPlainObject(response) ? response.hasMore : undefined;
+  const hasMore = typeof rawHasMore === 'boolean' ? rawHasMore : page * pageSize < totalRecords;
 
   return {
     ...emptyData,
@@ -358,7 +366,10 @@ const mapRevenueDetail = (response: unknown, period: RevenuePeriod): RevenueDeta
     trend: mapTrend(response, period),
     revenueTypes: mapRevenueTypes(response),
     records,
-    totalRecords: pickNumberField(response, ['totalRecords', 'total', 'count', 'totalCount']) || records.length,
+    totalRecords,
+    page,
+    pageSize,
+    hasMore,
   };
 };
 
@@ -377,6 +388,8 @@ const buildRequestParams = (query: RevenueDetailQuery): Record<string, string | 
     provinceCode,
     cityCode,
     districtCode,
+    page: query.page ? String(query.page) : undefined,
+    pageSize: query.pageSize ? String(query.pageSize) : undefined,
   };
 };
 

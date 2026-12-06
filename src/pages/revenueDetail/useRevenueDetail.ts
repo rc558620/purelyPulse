@@ -58,6 +58,7 @@ export interface UseRevenueDetailReturn {
   hasFilter: boolean;
   displayedRecords: RevenueRecordItem[];
   canLoadMoreRecords: boolean;
+  isLoadingMore: boolean;
   setFilterOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setCustomYear: React.Dispatch<React.SetStateAction<number>>;
   setCustomMonth: React.Dispatch<React.SetStateAction<number>>;
@@ -86,8 +87,7 @@ export const useRevenueDetail = (): UseRevenueDetailReturn => {
   const [filterOpen, setFilterOpen] = useState(false);
   const [isCustomDate, setIsCustomDate] = useState(false);
   const [isCustomRange, setIsCustomRange] = useState(false);
-  const nowRef = useRef(new Date());
-  const now = nowRef.current;
+  const [now] = useState(() => new Date());
   const [customYear, setCustomYear] = useState(safeNum(now.getFullYear()));
   const [customMonth, setCustomMonth] = useState(safeNum(now.getMonth() + 1));
   const [customDay, setCustomDay] = useState(safeNum(now.getDate()));
@@ -98,8 +98,8 @@ export const useRevenueDetail = (): UseRevenueDetailReturn => {
   const [rangeEndMonth, setRangeEndMonth] = useState(safeNum(now.getMonth() + 1));
   const [rangeEndDay, setRangeEndDay] = useState(safeNum(now.getDate()));
   const [region, setRegion] = useState<CascadeValue[]>([]);
-  const [visibleRecordCount, setVisibleRecordCount] = useState(DEFAULT_VISIBLE_RECORD_COUNT);
-  const prevRecordsLengthRef = useRef(0);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const isLoadingMoreRef = useRef(false);
   const requestIdRef = useRef(0);
   const isFirstLoadRef = useRef(true);
 
@@ -133,7 +133,11 @@ export const useRevenueDetail = (): UseRevenueDetailReturn => {
     setIsLoading(true);
 
     try {
-      const response = await fetchRevenueDetail(targetQuery);
+      const response = await fetchRevenueDetail({
+        ...targetQuery,
+        page: 1,
+        pageSize: DEFAULT_VISIBLE_RECORD_COUNT,
+      });
       if (currentRequestId !== requestIdRef.current) {
         return;
       }
@@ -169,14 +173,6 @@ export const useRevenueDetail = (): UseRevenueDetailReturn => {
       window.clearTimeout(timer);
     };
   }, [loadRevenueDetail, query]);
-
-  useEffect(() => {
-    // 仅在记录条数减少时（筛选条件切换导致数据重置）重置分页
-    if (data.records.length < prevRecordsLengthRef.current) {
-      setVisibleRecordCount(DEFAULT_VISIBLE_RECORD_COUNT);
-    }
-    prevRecordsLengthRef.current = data.records.length;
-  }, [data.records.length]);
 
   const activeTags = useMemo(() => {
     const tags: string[] = [];
@@ -214,8 +210,8 @@ export const useRevenueDetail = (): UseRevenueDetailReturn => {
     ? formatDateText(customYear, customMonth, customDay)
     : '选择年月日';
 
-  const displayedRecords = useMemo(() => data.records.slice(0, visibleRecordCount), [data.records, visibleRecordCount]);
-  const canLoadMoreRecords = displayedRecords.length < data.records.length;
+  const displayedRecords = data.records;
+  const canLoadMoreRecords = data.hasMore;
   const hasFilter = isCustomDate || isCustomRange || region.length > 0;
 
   const handleChangeRevenuePeriod = useCallback((period: RevenuePeriod): void => {
@@ -246,9 +242,41 @@ export const useRevenueDetail = (): UseRevenueDetailReturn => {
     void loadRevenueDetail(query);
   }, [loadRevenueDetail, query]);
 
-  const loadMoreRecords = useCallback((): void => {
-    setVisibleRecordCount((previousValue) => safeNum(previousValue + DEFAULT_VISIBLE_RECORD_COUNT));
-  }, []);
+  const loadMoreRecords = useCallback(async (): Promise<void> => {
+    // 服务端分页：翻页只追加当前页记录，汇总 / 趋势仍复用首次请求的结果。
+    if (isLoadingMoreRef.current || !data.hasMore) {
+      return;
+    }
+
+    const currentRequestId = requestIdRef.current;
+    isLoadingMoreRef.current = true;
+    setIsLoadingMore(true);
+
+    try {
+      const response = await fetchRevenueDetail({
+        ...query,
+        page: data.page + 1,
+        pageSize: data.pageSize || DEFAULT_VISIBLE_RECORD_COUNT,
+      });
+      if (currentRequestId !== requestIdRef.current) {
+        return;
+      }
+
+      setData((previousData) => ({
+        ...previousData,
+        records: [...previousData.records, ...response.records],
+        page: response.page,
+        hasMore: response.hasMore,
+      }));
+    } catch {
+      // 追加失败时保留已加载列表，由用户再次点击重试
+    } finally {
+      if (currentRequestId === requestIdRef.current) {
+        setIsLoadingMore(false);
+      }
+      isLoadingMoreRef.current = false;
+    }
+  }, [data.hasMore, data.page, data.pageSize, query]);
 
   return {
     data,
@@ -276,6 +304,7 @@ export const useRevenueDetail = (): UseRevenueDetailReturn => {
     hasFilter,
     displayedRecords,
     canLoadMoreRecords,
+    isLoadingMore,
     setFilterOpen,
     setCustomYear,
     setCustomMonth,

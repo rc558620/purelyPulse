@@ -123,6 +123,8 @@ const MemberDetailRechargePanel: React.FC<MemberDetailRechargePanelProps> = Reac
 
   const count = resolveCount();
   const visibleCount = resolveVisibleCount();
+  // 后端只回传最近 N 条历史，超出部分用提示说明，避免看成「记录丢了」
+  const isHistoryTruncated = count > visibleCount;
 
   const renderRows = (): React.ReactNode => {
     if (isRenewalAdjustTab) {
@@ -183,6 +185,12 @@ const MemberDetailRechargePanel: React.FC<MemberDetailRechargePanelProps> = Reac
           fallbackCount={visibleCount}
           title={RECORD_TAB_TITLES[activeTab]}
         />
+
+        {isHistoryTruncated ? (
+          <p className={styles.recordLimitHint}>
+            仅展示最近 {visibleCount} 条，共 {count} 条
+          </p>
+        ) : null}
 
         {renderRows()}
       </div>
