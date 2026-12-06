@@ -943,9 +943,14 @@
   position: relative;
   border-radius: 20px;
   overflow: hidden;
+  margin-top: 1.6rem;
   padding: 2rem 1.8rem;
   border: 1px solid fade(@primary, 20%);
   box-shadow: 0 4px 24px fade(@primary, 10%);
+
+  @media (min-width: @bp-mobile) {
+    margin-top: 2rem;
+  }
 }
 
 .partnerHeroBg {
