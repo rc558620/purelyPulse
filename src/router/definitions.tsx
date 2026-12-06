@@ -9,6 +9,7 @@ import ProtectedRoute from '@components/business/ProtectedRoute';
 import { isAuthenticated } from '@pages/login/shared/authSession';
 import { ROUTE_PATHS } from './paths';
 import { pages } from './pages';
+import { NEW_CUSTOMER_QUOTA_ENABLED } from '@constants/featureFlags';
 import type { AppRouteDefinition, RouteWrapper } from './types';
 
 const withAuthGuard: RouteWrapper = (page) => (
@@ -35,7 +36,12 @@ export const routeDefinitions: AppRouteDefinition[] = [
     { path: ROUTE_PATHS.promotionDetail, page: pages.promotionDetail, wrap: withAuthGuard },
     { path: ROUTE_PATHS.memberPoints, page: pages.memberPoints, wrap: withAuthGuard },
     { path: ROUTE_PATHS.partnerBeans, page: pages.partnerBeans, wrap: withAuthGuard },
-    { path: ROUTE_PATHS.newCustomerQuota, page: pages.newCustomerQuota, wrap: withAuthGuard },
+    // 新客额度管理页：功能已下线时不注册页面路由（页面与懒加载定义均保留，便于后续恢复），
+    // 但必须留一条重定向：本仓库没有 catch-all 路由，`<Routes>` 无匹配时渲染 null，
+    // 收藏过该地址的运营直接打开会白屏。
+    ...(NEW_CUSTOMER_QUOTA_ENABLED
+        ? [{ path: ROUTE_PATHS.newCustomerQuota, page: pages.newCustomerQuota, wrap: withAuthGuard }]
+        : [{ path: ROUTE_PATHS.newCustomerQuota, element: <Navigate to={ROUTE_PATHS.home} replace /> }]),
     { path: ROUTE_PATHS.memberList, page: pages.memberList, wrap: withAuthGuard },
     { path: `${ROUTE_PATHS.memberDetail}/:id`, page: pages.memberDetail, wrap: withAuthGuard },
     { path: ROUTE_PATHS.memberRecords, page: pages.memberRecords, wrap: withAuthGuard },

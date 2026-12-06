@@ -212,11 +212,16 @@ const SetMembershipConfirmStep: React.FC<SetMembershipConfirmStepProps> = ({
             </div>
           </>
         )}
-        <div className={styles.summaryDivider} />
-        <div className={styles.summaryRow}>
-          <span className={styles.summaryLabel}>新用户额度</span>
-          <span className={styles.summaryValue}>{quotaText}</span>
-        </div>
+        {/* 功能下线期 quotaText 为空串：整行隐藏，避免运营误判为仍会赠送额度 */}
+        {quotaText ? (
+          <>
+            <div className={styles.summaryDivider} />
+            <div className={styles.summaryRow}>
+              <span className={styles.summaryLabel}>新用户额度</span>
+              <span className={styles.summaryValue}>{quotaText}</span>
+            </div>
+          </>
+        ) : null}
       </div>
 
       {isDowngradePlan ? (

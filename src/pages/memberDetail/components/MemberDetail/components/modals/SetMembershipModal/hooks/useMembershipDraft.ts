@@ -12,6 +12,7 @@ import {
   resolveDefaultAmountDisplay,
   resolveSubAccountAmountError,
 } from '../setMembershipModal.utils';
+import { NEW_CUSTOMER_QUOTA_ENABLED } from '@constants/featureFlags';
 
 interface UseMembershipDraftParams {
   currentLevel: MemberLevel;
@@ -122,10 +123,12 @@ export const useMembershipDraft = ({
   // 年度会员与永久会员一致：支持自定义价格，需在确认步骤填写
   const requiresAmountInput = isLifetime || isAnnual;
 
-  const durationOptions = useMemo(
-    () => buildDurationOptions(lifetimeMembershipDays),
-    [lifetimeMembershipDays],
-  );
+  const durationOptions = useMemo(() => {
+    const options = buildDurationOptions(lifetimeMembershipDays);
+    // 功能下线：后端已停止赠送与清零，档位卡不得再展示「赠送 N 位新客」
+    if (NEW_CUSTOMER_QUOTA_ENABLED) return options;
+    return options.map((option) => ({ ...option, quotaText: '' }));
+  }, [lifetimeMembershipDays]);
 
   const baseExpiry: number | null = useMemo(() => {
     if (selectedDuration === 'free') return null;
@@ -203,8 +206,11 @@ export const useMembershipDraft = ({
   /**
    * 确认页展示的赠送额度总额 = 每期额度 × 期数（年度 × 2 → 600 位新客），
    * 与后端「每期额度 × 期数」的发放口径一致；免费会员走清零文案。
+   *
+   * 功能下线期返回空串：确认页据此整行隐藏，避免运营误判为仍会赠送。
    */
   const confirmQuotaText = useMemo(() => {
+    if (!NEW_CUSTOMER_QUOTA_ENABLED) return '';
     if (isFree) return selectedOption.quotaText;
     return `${selectedOption.quotaPerPeriod * (isLifetime ? 1 : multiplier)} 位新客`;
   }, [isFree, isLifetime, multiplier, selectedOption]);

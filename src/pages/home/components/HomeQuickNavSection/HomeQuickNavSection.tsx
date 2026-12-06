@@ -3,6 +3,7 @@ import { memo } from 'react';
 import { cx, isNonEmptyArray, safeNum } from '@utils/utils';
 import { ROUTE_PATHS } from '../../../../router/paths';
 import { IconHomeBan, IconHomeBeans, IconHomeGrid, IconHomeMemberList, IconHomeMemberRecords, IconHomeMembershipSettings, IconHomeNewCustomerQuota, IconHomePayout, IconHomePoints, IconHomeReview, IconHomeSmsBroadcast } from '../HomeIcons/HomeIcons';
+import { NEW_CUSTOMER_QUOTA_ENABLED } from '@constants/featureFlags';
 import styles from './HomeQuickNavSection.module.less';
 
 type HomeQuickNavTone = 'green' | 'purple' | 'amber' | 'blue' | 'red' | 'teal' | 'indigo' | 'cyan' | 'violet';
@@ -24,11 +25,21 @@ interface HomeQuickNavSectionProps {
   onNavigate: (path: string) => void;
 }
 
+/** 新客额度入口：功能下线期不展示（后端关闭期调额不产生任何 C 端效果） */
+const NEW_CUSTOMER_QUOTA_NAV_ITEM: HomeQuickNavItemConfig = {
+  title: '新客额度',
+  desc: '新客额度设置',
+  ariaLabel: '新客额度管理',
+  path: ROUTE_PATHS.newCustomerQuota,
+  tone: 'cyan',
+  icon: 'newCustomerQuota',
+};
+
 const QUICK_NAV_ITEMS: HomeQuickNavItemConfig[] = [
   { title: '打款管理', desc: '合伙人收益发放', ariaLabel: '合伙人打款管理', path: ROUTE_PATHS.partnerPayout, tone: 'green', icon: 'payout' },
   { title: '申请审核', desc: '合伙人申请处理', ariaLabel: '合伙人申请审核', path: ROUTE_PATHS.partnerReview, tone: 'purple', icon: 'review', showPendingBadge: true, showPulseDot: true },
   { title: '纯利豆', desc: '合伙人豆管理', ariaLabel: '纯利豆管理', path: ROUTE_PATHS.partnerBeans, tone: 'amber', icon: 'beans' },
-  { title: '新客额度', desc: '新客额度设置', ariaLabel: '新客额度管理', path: ROUTE_PATHS.newCustomerQuota, tone: 'cyan', icon: 'newCustomerQuota' },
+  ...(NEW_CUSTOMER_QUOTA_ENABLED ? [NEW_CUSTOMER_QUOTA_NAV_ITEM] : []),
   { title: '积分管理', desc: '会员积分增减', ariaLabel: '会员积分管理', path: ROUTE_PATHS.memberPoints, tone: 'blue', icon: 'points' },
   { title: '封禁管理', desc: '用户封禁与解封', ariaLabel: '用户封禁管理', path: ROUTE_PATHS.banManagement, tone: 'red', icon: 'ban' },
   { title: '会员管理', desc: '会员套餐价格设置', ariaLabel: '会员管理', path: ROUTE_PATHS.membershipSettings, tone: 'green', icon: 'membershipSettings' },
