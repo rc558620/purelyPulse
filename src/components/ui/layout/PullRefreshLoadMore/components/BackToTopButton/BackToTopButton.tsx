@@ -1,5 +1,6 @@
 // 回到顶部悬浮按钮
 import React, { memo } from 'react';
+import IconButton from '@components/ui/action/IconButton';
 import styles from '../../PullRefreshLoadMore.module.less';
 import { IconBackToTopArrow } from '../PullRefreshLoadMoreIcons/PullRefreshLoadMoreIcons';
 
@@ -17,10 +18,18 @@ const BackToTopButton: React.FC<BackToTopButtonProps> = memo(({ visible, label, 
     return null;
   }
 
+  // 全局 IconButton custom 变体：触达盒与圆形由组件提供，渐变与定位由样式类接管
   return (
-    <button type="button" className={styles.backToTopBtn} onClick={onClick} aria-label={label} title={label}>
-      <IconBackToTopArrow className={styles.backToTopIcon} />
-    </button>
+    <IconButton
+      variant="custom"
+      size="large"
+      shape="circle"
+      className={styles.backToTopBtn}
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      icon={<IconBackToTopArrow className={styles.backToTopIcon} />}
+    />
   );
 });
 

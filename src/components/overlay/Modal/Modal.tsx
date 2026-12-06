@@ -14,6 +14,10 @@ export interface ModalProps {
   className?: string;
   /** 是否允许点击遮罩关闭弹窗，默认 false（点击遮罩不关闭） */
   maskClosable?: boolean;
+  /** 确认按钮是否禁用（如提交中），避免慢请求期间重复提交 */
+  confirmDisabled?: boolean;
+  /** 取消按钮是否禁用；禁用时 ESC 与遮罩也不会关闭弹窗 */
+  cancelDisabled?: boolean;
 }
 
 const Modal: React.FC<ModalProps> = ({
@@ -26,18 +30,26 @@ const Modal: React.FC<ModalProps> = ({
   confirmText = '确定',
   className,
   maskClosable = false,
+  confirmDisabled = false,
+  cancelDisabled = false,
 }) => {
   // Bug 11: 使用 useId 生成唯一 id，避免多实例冲突（与 ConfirmModal 统一方案）
   const reactId = useId();
   const titleId = `modal-title-${reactId.replace(/:/g, '')}`;
 
+  // 提交中禁用一切关闭入口，避免请求悬空后状态错乱
+  const handleCancel = useCallback(() => {
+    if (cancelDisabled) return;
+    onCancel();
+  }, [cancelDisabled, onCancel]);
+
   // Bug 2: ESC 键关闭支持
   useEffect(() => {
     if (!visible) return;
-    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onCancel(); };
+    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') handleCancel(); };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [visible, onCancel]);
+  }, [visible, handleCancel]);
 
   // Bug 7: 弹窗打开时锁定背景滚动
   useEffect(() => {
@@ -48,8 +60,8 @@ const Modal: React.FC<ModalProps> = ({
   }, [visible]);
 
   const handleOverlayClick = useCallback(() => {
-    if (maskClosable) onCancel();
-  }, [maskClosable, onCancel]);
+    if (maskClosable) handleCancel();
+  }, [maskClosable, handleCancel]);
 
   const handleContentClick = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
@@ -74,10 +86,21 @@ const Modal: React.FC<ModalProps> = ({
         {/* Bug 9: modalBody 添加滚动支持（通过 CSS max-height + overflow-y） */}
         <div className={styles.modalBody}>{children}</div>
         <div className={styles.modalFooter}>
-          <button className={styles.modalCancelBtn} onClick={onCancel} type="button">
+          <button
+            className={styles.modalCancelBtn}
+            onClick={handleCancel}
+            type="button"
+            disabled={cancelDisabled}
+          >
             {cancelText}
           </button>
-          <button className={styles.modalConfirmBtn} onClick={onConfirm} type="button">
+          <button
+            className={styles.modalConfirmBtn}
+            onClick={onConfirm}
+            type="button"
+            disabled={confirmDisabled}
+            aria-busy={confirmDisabled}
+          >
             {confirmText}
           </button>
         </div>

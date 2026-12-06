@@ -1,8 +1,46 @@
 @import (reference) '../../styles/variables.less';
 
+// ─── 表单尺寸档位（CSS 变量下发）─────────────────────────────
+// 三档都显式声明变量：嵌套表单时内层 medium 能覆盖外层的 large，
+// 表单内的 Button 通过 var(--form-height) 自动与输入框等高，零 JS 订阅。
+.sizeSmall {
+  --form-height: @form-height-sm;
+  --form-font-size: @form-font-sm;
+  --form-padding-x: @form-padding-x-sm;
+}
+
+.sizeMedium {
+  --form-height: @form-height-md;
+  --form-font-size: @form-font-md;
+  --form-padding-x: @form-padding-x-md;
+}
+
+.sizeLarge {
+  --form-height: @form-height-lg;
+  --form-font-size: @form-font-lg;
+  --form-padding-x: @form-padding-x-lg;
+}
+
 .formItem {
   width: 100%;
   margin-bottom: 2.4rem; // Default spacing
+
+  // 小号表单：紧凑布局（筛选栏 / 行内编辑），同步收紧标签与项间距
+  &.itemSmall {
+    margin-bottom: 1.6rem;
+
+    .itemLabel {
+      margin-bottom: 0.6rem;
+      font-size: 1.2rem;
+    }
+  }
+
+  // 大号表单：标签略放大，间距与默认一致
+  &.itemLarge {
+    .itemLabel {
+      font-size: 1.5rem;
+    }
+  }
 }
 
 .itemLabel {
@@ -12,14 +50,15 @@
   margin-bottom: 0.8rem;
   margin-left: 0.4rem;
   color: @text-main;
-  font-weight: 700;
+  // 全局表单标签统一 600：与页面内自定义 label 的字重保持一致，避免 700/500 混用
+  font-weight: 600;
   font-size: 1.4rem;
   letter-spacing: 0.025em;
 }
 
 .requiredMark {
   color: @rose-500;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -58,6 +97,14 @@
   margin-top: 0.4rem;
   padding-left: 0.4rem;
   animation: errorFadeOut 0.3s ease-in-out forwards;
+}
+
+// 错误提示参与文档流：紧凑布局（字段下边距 < 错误文案高度）必须用它，否则会压住下一个元素
+.itemControlFlow {
+  .explainError,
+  .explainErrorExit {
+    position: static;
+  }
 }
 
 @keyframes errorFadeIn {

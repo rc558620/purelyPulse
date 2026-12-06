@@ -2,8 +2,10 @@ import React, { memo, useRef, useCallback, useDeferredValue } from 'react';
 import styles from './Search.module.less';
 import { cx } from '@utils/utils';
 import { SearchIcon, CloseIcon } from '@components/form/_shared/icons';
+import { useFormSize } from '../context';
+import type { FormSize } from '../types';
 
-interface SearchProps {
+export interface SearchProps {
     value: string;
     onChange: (value: string) => void;
     onClear: () => void;
@@ -13,6 +15,8 @@ interface SearchProps {
     triggerClassName?: string;
     /** 无障碍标签，默认 "搜索" */
     ariaLabel?: string;
+    /** 控件尺寸，默认 medium（未传时继承 Form 的 size）。 */
+    size?: FormSize;
 }
 
 export const Search: React.FC<SearchProps> = memo(({
@@ -23,7 +27,9 @@ export const Search: React.FC<SearchProps> = memo(({
     className,
     triggerClassName,
     ariaLabel = '搜索',
+    size,
 }) => {
+    const resolvedSize = useFormSize(size);
     const isComposingRef = useRef(false);
     // Bug9: 用 useDeferredValue 替代 useTransition，避免 startTransition 导致的
     // opacity 闪烁和低优先级渲染中断输入响应。父组件可用
@@ -60,7 +66,14 @@ export const Search: React.FC<SearchProps> = memo(({
     const isPending = deferredValue !== value;
 
     return (
-        <div className={cx(styles.searchBar, isPending && styles.searchBarPending, className, triggerClassName)}>
+        <div className={cx(
+            styles.searchBar,
+            resolvedSize === 'large' && styles.sizeLarge,
+            resolvedSize === 'small' && styles.sizeSmall,
+            isPending && styles.searchBarPending,
+            className,
+            triggerClassName,
+        )}>
             <div className={styles.searchIcon}>
                 <SearchIcon />
             </div>

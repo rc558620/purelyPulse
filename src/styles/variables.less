@@ -10,10 +10,14 @@
 @primary-fade-20: fade(@primary, 20%);
 
 // === Backgrounds ===
-@bg-light:       #f0fdf4;  // Green-50 (Page background)
-@bg-white:       #ffffff;  // Card background
-@bg-slate-50:    #f8fafc;
-@bg-slate-100:   #f1f5f9;
+@bg-base:      #ffffff;  // Base background (alias for @bg-white)
+@bg-light:     #f0fdf4;  // Green-50 (Page background)
+@bg-white:     #ffffff;  // Card background
+@bg-slate-50:  #f8fafc;
+@bg-slate-100: #f1f5f9;
+
+// === Form Input Specific ===
+@bg-input:     @bg-slate-50;  // Input field background
 
 // === Text Colors ===
 @text-main:      #1e293b;  // Slate-800
@@ -21,6 +25,7 @@
 @text-muted:     #94a3b8;  // Slate-400 (placeholder / hint text)
 @text-slate-900: #0f172a;  // Darker text for stats
 @text-slate-700: #334155;  // Chart titles
+@text-slate-500: #64748b;  // Secondary text (Slate-500)
 @text-slate-400: #94a3b8;  // Decimals
 
 // === Backgrounds ===
@@ -30,30 +35,48 @@
 @border-color:   #e2e8f0;  // Slate-200
 
 // === Status Colors ===
-@green-600:      #16a34a;
-@green-100:      #dcfce7;
+@green-50:     #f0fdf4;
+@green-500:    #22c55e;
+@green-600:    #16a34a;
+@green-700:    #15803d;
+@green-100:    #dcfce7;
+// 「成功/确认」语义色：与品牌主色 @primary（lime）区分，用于接单、出餐、完成等正向操作
+@success:      @green-500;
+@success-dark: @green-600;
+// 「警示/待处理」语义色：与 @danger 区分，用于告警条内的重试、补偿等提示操作
+@warning:      #d97706;  // amber-600
+@warning-dark: #b45309;  // amber-700（警示文字加深）
+@lime-800:       #3f6212;
 @orange-600:     #ea580c;
 @orange-500:     #f97316;
 @orange-100:     #ffedd5;
+@red-600:        #dc2626;
 @red-500:        #ef4444;  // Red-500
-@danger:         @red-500;  // Semantic alias：错误 / 危险操作
+@danger:         @red-500;  // Semantic alias for error/danger states
 @rose-500:       #f43f5e;
+@rose-600:       #e11d48;  // Rose-600：临期最高紧急度文字色
+@rose-400:       #fb7185;  // Rose-400：临期最高紧急度的底/边色
 @rose-100:       #ffe4e6;
 @emerald-500:    #10b981;
 @emerald-100:    #d1fae5;
 @blue-500:       #3b82f6;
+@blue-600:       #2563eb;
 @blue-100:       #dbeafe;
 @indigo-500:     #6366f1;
+@indigo-600:     #4f46e5;
 @indigo-100:     #e0e7ff;
 @purple-500:     #a855f7;
 @purple-100:     #f3e8ff;
+// Violet-500：偏蓝的紫色，用于图表标题图标渐变等强调面（与 @purple-500 区分）
+@violet-500:     #8b5cf6;
 @cyan-500:       #06b6d4;
 @cyan-100:       #cffafe;
 @slate-500:      #64748b;
 @slate-600:      #475569;
+@slate-300:      #cbd5e1;
 @slate-100:      #f1f5f9;
-@lime-800:       #3f6212;
 @amber-500:      #f59e0b;
+@amber-700:      #a16207;
 @amber-100:      #fef3c7;
 
 // === Profit Colors ===
@@ -63,7 +86,23 @@
 @profit-orange:      #f97316;
 @profit-red:         #ff5252;
 
+// === Form Control Size（表单控件三档尺寸：small / medium / large） ===
+// 依据页面真实使用分布收敛：36px（筛选/行内编辑）→ 44px（默认，弹窗表单与触控下限）→ 50px（大表单）
+@form-height-sm:    3.6rem;
+@form-height-md:    4.4rem;
+@form-height-lg:    5rem;
+// 日期筛选行专用高度：选择年月日 / 日期范围按钮行与其展开的日期触发器统一 4.2rem
+// （比标准表单矮 2px，与工具条内日期控件的历史视觉口径一致）
+@form-height-date:  4.2rem;
+@form-font-sm:      1.3rem;
+@form-font-md:      1.4rem;
+@form-font-lg:      1.6rem;
+@form-padding-x-sm: 1.2rem;
+@form-padding-x-md: 1.4rem;
+@form-padding-x-lg: 1.6rem;
+
 // === Layout ===
+@radius-xs:      4px;
 @radius-sm:      8px;
 @radius-md:      12px;
 @radius-lg:      16px;
@@ -79,8 +118,10 @@
 @ease-pop:        cubic-bezier(0.34, 1.56, 0.64, 1);
 // 标准位移动画缓动（左右滑动、面板进出等线性推进场景，无过冲）
 @ease-standard:   cubic-bezier(0.4, 0, 0.2, 1);
-// 减速收尾缓动（跟手松手 / 惯性续接：起步即接住手指速度，收尾平滑停止）
+// 减速收尾缓动（跟手松手 / 惯性续接：起步即接住手指速度，收尾平滑停止；
+// 区别于 @ease-standard 的零起步速度，避免松手瞬间图片被“刹停”再加速）
 @ease-decelerate: cubic-bezier(0.4, 0.7, 0.3, 1);
+
 
 // === Z-Index Layers ===
 // 移动端弹层遮罩 & 弹层
@@ -90,8 +131,10 @@
 @z-dropdown-pc:     1050;
 // Toast 通知
 @z-toast:           10000;
-// 图片查看器浮层（须高于通用弹层与裁剪弹窗）
+// 图片查看器浮层（须高于 ImageCropModal 的 1000 与通用弹窗的 100）
 @z-image-viewer:    10050;
+// 页面级抽屉（如桌台详情）：低于通用弹窗（100），保证抽屉内打开的弹窗显示在其之上
+@z-page-drawer:       90;
 // 页面悬浮操作按钮（FAB）
 @z-fab:              50;
 

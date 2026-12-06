@@ -67,10 +67,15 @@ export interface FormInstance<T extends FormValues = FormValues> {
 
 export type FormRequiredMark = boolean | 'optional';
 
+/** 表单控件尺寸档位，默认 medium。 */
+export type FormSize = 'large' | 'medium' | 'small';
+
 /** 表单上下文能力。 */
 export interface FormContextType {
     /** 全局必填标识展示策略。 */
     requiredMark: FormRequiredMark;
+    /** 表单级默认控件尺寸，控件自身 size 优先。 */
+    size?: FormSize;
     /** 注册字段及其校验规则。 */
     registerField: (name: string, rules: ValidatorRule[]) => void;
     /** 注销字段。 */

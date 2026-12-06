@@ -1,8 +1,10 @@
 // 表单容器组件，负责上下文注入与提交流程管理。
 import React, { useEffect, useRef, useMemo, useCallback, type FormEvent, type ReactNode } from 'react';
-import { FormContext } from './context';
+import { cx } from '@utils/utils';
+import { FormContext, FORM_SIZE_DEFAULT } from './context';
 import { useForm } from './useForm';
-import type { FormContextType, FormErrorMap, FormFieldName, FormInstance, FormRequiredMark, FormValues } from './types';
+import styles from './Form.module.less';
+import type { FormContextType, FormErrorMap, FormFieldName, FormInstance, FormRequiredMark, FormSize, FormValues } from './types';
 /** 表单组件属性。 */
 export interface FormProps<T extends FormValues = FormValues> {
     /** 外部传入的表单实例。 */
@@ -17,6 +19,8 @@ export interface FormProps<T extends FormValues = FormValues> {
     className?: string;
     /** 全局必填标识策略，行为对齐 antd 5。 */
     requiredMark?: FormRequiredMark;
+    /** 全局控件尺寸，默认 medium；单个控件显式传 size 时以控件为准。 */
+    size?: FormSize;
     /** 表单初始值。 */
     initialValues?: Partial<T>;
     /** 表单 DOM id，供外部 submit 按钮的 form 属性关联。 */
@@ -31,6 +35,7 @@ const InternalForm = <T extends FormValues = FormValues>({
     children,
     className,
     requiredMark = true,
+    size = FORM_SIZE_DEFAULT,
     initialValues,
     id,
 }: FormProps<T>): React.JSX.Element => {
@@ -63,11 +68,26 @@ const InternalForm = <T extends FormValues = FormValues>({
         if (e) {
             e.preventDefault();
         }
+        let values: T;
         try {
-            const values = await formInstanceRef.current.validateFields();
+            values = await formInstanceRef.current.validateFields();
+        } catch (validationErrors) {
+            /* onFinishFailed 的语义是「字段校验失败」：只有校验阶段的 rejection 才交给它。 */
+            onFinishFailedRef.current?.(validationErrors as FormErrorMap<T>);
+            return;
+        }
+
+        /*
+         * 提交阶段抛出的业务异常绝不能回灌到 onFinishFailed：页面侧普遍用
+         * Object.values(errors).find(Boolean) 取首条文案，把 ApiError 这类异常对象
+         * 当错误表传进去会取到 'ApiError' 字面量并二次弹出，掩盖真实失败原因。
+         * 业务失败已由调用方（service / 页面）提示，这里就地结束，保持
+         * 「提交失败不改表单、不中断页面」的既有行为。
+         */
+        try {
             await onFinishRef.current?.(values);
-        } catch (errors) {
-            onFinishFailedRef.current?.(errors as FormErrorMap<T>);
+        } catch {
+            /* 调用方已完成错误提示，禁止在此重复消费 */
         }
     });
     const handleSubmit = handleSubmitRef.current;
@@ -89,14 +109,26 @@ const InternalForm = <T extends FormValues = FormValues>({
             ...(formInstance as unknown as FormContextType),
             submit: stableSubmit,
             requiredMark,
+            size,
         }),
          
-        [formInstance, requiredMark, stableSubmit],
+        [formInstance, requiredMark, size, stableSubmit],
     );
 
     return (
         <FormContext.Provider value={contextValue}>
-            <form id={id} onSubmit={handleSubmit} className={className} noValidate>
+            <form
+                id={id}
+                onSubmit={handleSubmit}
+                // 尺寸档位同时下发为 CSS 变量，供表单内的 Button 等非表单控件继承高度
+                className={cx(
+                    className,
+                    size === 'large' && styles.sizeLarge,
+                    size === 'small' && styles.sizeSmall,
+                    size === 'medium' && styles.sizeMedium,
+                )}
+                noValidate
+            >
                 {children}
             </form>
         </FormContext.Provider>

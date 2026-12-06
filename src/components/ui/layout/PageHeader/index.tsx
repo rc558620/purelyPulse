@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useRef } from 'react';
+import React, { memo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { IconChevronLeft } from '@components/ui/_shared/icons';
 import styles from './PageHeader.module.less';
@@ -12,10 +12,10 @@ export interface PageHeaderProps {
     onBack?: () => void;
     /**
      * 定位模式
-     * - `sticky`（默认）：吸顶 + 透明背景 + 无边框
-     * - `transparent`：吸顶 + 透明背景 + 无边框，适合有背景装饰的页面（如 Profile）
-     * - `absolute`：绝对定位，适合全屏居中布局（overflow: hidden）
-     * - `relative`：普通文档流
+     * - `sticky`（默认）：吸顶 + 半透明浅绿背景 + 无边框（覆盖 iOS 状态栏区域）
+     * - `transparent`：吸顶 + 透明背景 + 无边框，适合有背景装饰的页面（如 Profile 子页）
+     * - `absolute`：绝对定位 + 透明背景，适合全屏居中布局（overflow: hidden）
+     * - `relative`：普通文档流 + 透明背景
      */
     variant?: PageHeaderVariant;
     /** 右侧自定义内容 */
@@ -43,16 +43,19 @@ const PageHeader = memo(function PageHeader({
     hideBack = false,
 }: PageHeaderProps) {
     const navigate = useNavigate();
-    const onBackRef = useRef(onBack);
-    onBackRef.current = onBack;
 
+    /*
+     * 不用 ref 缓存 onBack：handleBack 只挂在一个普通 <button> 上（不是 memo 子组件），
+     * 回调标识变化不会带来任何额外渲染，把 onBack 放进依赖即可保证闭包永远是最新值，
+     * 同时省掉「渲染期写 ref」和一次 effect 同步。
+     */
     const handleBack = useCallback((): void => {
-        if (onBackRef.current) {
-            onBackRef.current();
+        if (onBack) {
+            onBack();
         } else {
             navigate(-1);
         }
-    }, [navigate]);
+    }, [onBack, navigate]);
 
     return (
         <header className={variantClass[variant]}>

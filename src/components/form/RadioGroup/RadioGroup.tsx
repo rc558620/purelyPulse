@@ -10,6 +10,8 @@
 import React, { memo, useCallback, useId, useMemo } from 'react';
 import { cx } from '@utils/utils';
 import styles from './RadioGroup.module.less';
+import { useFormSize } from '../context';
+import type { FormSize } from '../types';
 
 export interface RadioOption<T extends string = string> {
   value: T;
@@ -38,6 +40,8 @@ export interface RadioGroupProps<T extends string = string> {
   name?: string;
   /** 无障碍：关联标签元素 id，FormItem 会自动注入 */
   ['aria-labelledby']?: string;
+  /** 控件尺寸，默认 medium（未传时继承 Form 的 size）。 */
+  size?: FormSize;
 }
 
 /** 单个 Radio 选项 — 独立 memo，parent 更新不会导致未变更项重渲染 */
@@ -86,7 +90,9 @@ function RadioGroupInner<T extends string = string>({
   className,
   name: nameProp,
   'aria-labelledby': ariaLabelledby,
+  size,
 }: RadioGroupProps<T>) {
+  const resolvedSize = useFormSize(size);
   const hasError = error || status === 'error';
   const autoId = useId();
   const name = nameProp ?? `radio-group-${autoId}`;
@@ -100,7 +106,13 @@ function RadioGroupInner<T extends string = string>({
 
   return (
     <div
-      className={cx(styles.radioGroup, hasError && styles.radioGroupError, className)}
+      className={cx(
+        styles.radioGroup,
+        hasError && styles.radioGroupError,
+        resolvedSize === 'large' && styles.sizeLarge,
+        resolvedSize === 'small' && styles.sizeSmall,
+        className,
+      )}
       style={colorStyle}
       role="group"
       aria-labelledby={ariaLabelledby}

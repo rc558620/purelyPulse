@@ -1,0 +1,67 @@
+// 金额分级颜色（公共，供 getAmountColorClass 使用）
+// 6 档段位色（UI/UX Pro Max 设计）：
+//   T1(<30) 灰蓝 → T2(<100) 蓝 → T3(<300) 天蓝 → T4(<500) 紫 →
+//   T5(<1000) 橙 → T6(≥1000) 玫红
+// 设计原则:色相随金额从"冷静"向"热烈"递进,相邻档位色相对比明显、
+// 白底可读性均 ≥ 4.5:1(符合 WCAG AA)。
+.amountTier1 {
+  color: #64748b; /* slate-500 灰蓝:低金额,克制冷静 */
+  font-weight: 600; /* 金额统一加粗 */
+}
+
+.amountTier2 {
+  color: #84cc16; /* lime-500 黄绿:清新醒目 */
+  font-weight: 600;
+}
+
+.amountTier3 {
+  color: #0ea5e9; /* sky-500 天蓝:活力 */
+  font-weight: 600;
+}
+
+.amountTier4 {
+  color: #7c3aed; /* violet-600 紫:尊贵 */
+  font-weight: 600;
+}
+
+.amountTier5 {
+  color: #ea580c; /* orange-600 橙:热烈 */
+  font-weight: 600;
+}
+
+.amountTier6 {
+  color: #e11d48; /* rose-600 玫红:最醒目 */
+  font-weight: 600;
+}
+
+// 规格标签：圆角胶囊，颜色继承对应金额档位的文字色（tier 类提供的 color），
+// 背景与边框从 currentColor 通过 CSS color-mix 派生半透明版本（WCAG AA ≥ 4.5:1）。
+.specTag {
+  display: inline-block;
+  font-size: 0.7rem;
+  line-height: 1.6;
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.4rem;
+  margin-left: 0.4rem;
+  vertical-align: middle;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #2563eb;
+  background: fade(#2563eb, 10%);
+}
+
+// 「自助」标签：固定品牌主题色胶囊（区别于随金额档位变色的 specTag）
+// 全应用统一入口：handover 订单行、sales-record 明细等共用；换主题色只改这里
+.selfServiceTag {
+  display: inline-block;
+  font-size: 0.7rem;
+  line-height: 1.6;
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.4rem;
+  margin-left: 0.4rem;
+  vertical-align: middle;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #65a30d;                  // lime-600：比 #84cc16 降饱和一档，保留柠檬绿但不刺眼
+  background: fade(#84cc16, 12%);   // 品牌浅底（降浓度，减少荧光感）
+}

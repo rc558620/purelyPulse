@@ -77,3 +77,12 @@ export default memo(ChartRenderer, (prevProps, nextProps) => {
   )) return false;
   return true;
 });
+
+/**
+ * 骨架屏同源导出。
+ * 注意：vite alias 把 `@components/ui/data-display/ChartRenderer` 指向本文件（而非目录 index），
+ * 因此具名导出必须在这里声明一份，否则运行时只会拿到 default。
+ */
+export { default as ChartSkeleton } from './ChartSkeleton';
+export type { ChartSkeletonProps } from './ChartSkeleton';
+

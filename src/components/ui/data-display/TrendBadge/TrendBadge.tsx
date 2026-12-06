@@ -43,6 +43,13 @@ export interface TrendBadgeProps {
   /** 数值后的说明文字，如 "较上期" / "较上月" / "较昨日" */
   suffix?: string;
   /**
+   * 覆盖百分比前的语义文案。
+   *
+   * 用于基期为负的场景：亏损从 100 降到 50 时普通增长率会算出 −50%（看起来是下降），
+   * 这里改显示「减亏 50%」，由调用方通过 label 传入。
+   */
+  label?: string;
+  /**
    * 颜色反转：成本类场景下涨价为坏（红），降价为好（绿）。
    * @default false
    */
@@ -60,6 +67,7 @@ const TrendBadge = memo<TrendBadgeProps>(({
   suffix = '较上期',
   invertColor = false,
   className,
+  label,
 }) => {
   // 取第一个非 undefined 的值
   const rawValue = value !== undefined ? value
@@ -97,7 +105,7 @@ const TrendBadge = memo<TrendBadgeProps>(({
     >
       {direction === 'up'   && <IconTrendUp />}
       {direction === 'down' && <IconTrendDown />}
-      {isUp ? '+' : ''}{abs}%
+      {label ? `${label} ${abs}%` : `${isUp ? '+' : ''}${abs}%`}
       {suffix && <span className={styles.suffix}>{suffix}</span>}
     </span>
   );

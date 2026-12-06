@@ -39,6 +39,11 @@ export interface FormItemProps<T extends FormValues = Record<string, unknown>> {
     required?: boolean;
     /** 字段校验规则。 */
     rules?: ValidatorRule[];
+    /**
+     * 错误提示占位方式。overlay（默认）悬浮覆盖，不挤压后续内容；
+     * flow 参与文档流，供紧凑布局使用，避免错误文案压住下一个元素。
+     */
+    errorPlacement?: 'overlay' | 'flow';
     /** 受控字段注入的属性名，默认使用 value。 */
     valuePropName?: 'value' | 'checked';
     /** 子组件节点。 */
@@ -106,6 +111,7 @@ const FormItemInner = <T extends FormValues = Record<string, unknown>>({
     label,
     required,
     rules = [],
+    errorPlacement = 'overlay',
     valuePropName: valuePropNameExplicit,
     children,
     className,
@@ -121,6 +127,7 @@ const FormItemInner = <T extends FormValues = Record<string, unknown>>({
         setFieldValue,
         subscribeField,
         requiredMark,
+        size,
     } = useFormContext();
 
     useEffect(() => {
@@ -227,7 +234,12 @@ const FormItemInner = <T extends FormValues = Record<string, unknown>>({
     const showOptionalMark = label && requiredMark === 'optional' && !isRequired;
 
     return (
-        <div className={cx(styles.formItem, className)}>
+        <div className={cx(
+            styles.formItem,
+            size === 'large' && styles.itemLarge,
+            size === 'small' && styles.itemSmall,
+            className,
+        )}>
             {label && (
                 <label id={labelId} className={styles.itemLabel}>
                     {showRequiredMark && <span className={styles.requiredMark} aria-hidden="true">*</span>}
@@ -235,7 +247,13 @@ const FormItemInner = <T extends FormValues = Record<string, unknown>>({
                     {showOptionalMark && <span className={styles.optionalMark}>Optional</span>}
                 </label>
             )}
-            <div className={cx(styles.itemControl, error && styles.hasError)}>
+            <div
+                className={cx(
+                    styles.itemControl,
+                    errorPlacement === 'flow' && styles.itemControlFlow,
+                    error && styles.hasError,
+                )}
+            >
                 {childNode}
                 <ErrorMessage displayError={displayError} exiting={exiting} />
             </div>

@@ -373,6 +373,34 @@ describe('FormItem – 错误状态', () => {
         );
         expect(screen.getByText('手机号格式不正确')).toBeInTheDocument();
     });
+
+    it('默认 errorPlacement=overlay 时错误文案绝对定位（不占布局高度）', () => {
+        const ctx = createMockContext({
+            getFieldError: vi.fn().mockReturnValue('手机号格式不正确'),
+        });
+        renderWithContext(
+            <FormItem name="f">
+                <TextInput />
+            </FormItem>,
+            ctx,
+        );
+        const errorNode = screen.getByText('手机号格式不正确');
+        expect(window.getComputedStyle(errorNode).position).toBe('absolute');
+    });
+
+    it('errorPlacement=flow 时错误文案参与文档流，避免压住下一个元素', () => {
+        const ctx = createMockContext({
+            getFieldError: vi.fn().mockReturnValue('手机号格式不正确'),
+        });
+        renderWithContext(
+            <FormItem name="f" errorPlacement="flow">
+                <TextInput />
+            </FormItem>,
+            ctx,
+        );
+        const errorNode = screen.getByText('手机号格式不正确');
+        expect(window.getComputedStyle(errorNode).position).toBe('static');
+    });
 });
 
 // ─── 6. 错误退出动画 ─────────────────────────────────────────────────────────

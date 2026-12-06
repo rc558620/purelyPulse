@@ -1,8 +1,24 @@
-import axios, { AxiosError, AxiosHeaders, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
-import { showToast } from '@components/ui/feedback/Toast';
-import { DEFAULT_HTTP_ERROR_MESSAGE, DEFAULT_UNAUTHORIZED_MESSAGE, HTTP_CONFIG } from './config';
+import axios, {
+  AxiosError,
+  AxiosHeaders,
+  type AxiosResponse,
+  type InternalAxiosRequestConfig,
+  type RawAxiosHeaders,
+} from 'axios';
+import {
+  DEFAULT_CANCELED_MESSAGE,
+  DEFAULT_HTTP_ERROR_MESSAGE,
+  DEFAULT_UNAUTHORIZED_MESSAGE,
+  HTTP_CONFIG,
+} from './config';
+import type { HttpErrorKind } from './errors';
+import {
+  isBusinessEnvelope,
+  isSuccessEnvelope,
+  readEnvelopeMessage,
+  resolveErrorMessage,
+} from './response';
 import type {
-  HttpBusinessEnvelope,
   HttpClientContract,
   HttpClientRuntimeConfig,
   HttpErrorContext,
@@ -14,7 +30,23 @@ import { ApiError as HttpApiError } from './types';
 
 const runtimeConfig: HttpClientRuntimeConfig = {};
 
-const createRequestId = (): string => {
+/**
+ * 刷新 token 进行中的 Promise（防止并发重复刷新）
+ */
+let refreshPromise: Promise<string> | null = null;
+
+/**
+ * 本轮「会话失效」是否已派发过。
+ * 并发请求同时 401 时，onUnauthorized 会清会话并跳转登录；
+ * 重复派发等于重复跳转 + 重复清缓存，故一轮只派发一次，token 刷新成功后复位。
+ */
+let unauthorizedDispatched = false;
+
+/**
+ * 生成本次请求的追踪 ID（用于后端链路排查）。
+ * 无 crypto.randomUUID 的环境（旧浏览器 / 非安全上下文）降级为时间戳 + 随机串。
+ */
+export const createRequestId = (): string => {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
   }
@@ -22,12 +54,37 @@ const createRequestId = (): string => {
   return `req_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 };
 
+/**
+ * 判断请求体是否为「自带 Content-Type」的类型。
+ * URLSearchParams / Blob / 二进制 / 纯字符串由浏览器或调用方决定 Content-Type，
+ * 强行覆盖成 application/json 会让后端解析失败。
+ */
+const hasOwnContentType = (data: unknown): boolean => {
+  if (typeof FormData !== 'undefined' && data instanceof FormData) {
+    return true;
+  }
+
+  if (typeof URLSearchParams !== 'undefined' && data instanceof URLSearchParams) {
+    return true;
+  }
+
+  if (typeof Blob !== 'undefined' && data instanceof Blob) {
+    return true;
+  }
+
+  if (typeof ArrayBuffer !== 'undefined' && (data instanceof ArrayBuffer || ArrayBuffer.isView(data))) {
+    return true;
+  }
+
+  return typeof data === 'string';
+};
+
 const shouldAttachJsonContentType = (config: InternalAxiosRequestConfig): boolean => {
   if (!config.data) {
     return false;
   }
 
-  if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+  if (hasOwnContentType(config.data)) {
     return false;
   }
 
@@ -35,119 +92,54 @@ const shouldAttachJsonContentType = (config: InternalAxiosRequestConfig): boolea
   return method === 'post' || method === 'put' || method === 'patch';
 };
 
-const readEnvelopeMessage = (payload: HttpBusinessEnvelope<unknown>): string | undefined => payload.message ?? payload.msg;
+/**
+ * 判断是否为「主动取消」：组件卸载、切换筛选 / Tab 时上层 abort 了请求。
+ * axios 会抛 code = ERR_CANCELED 的 CanceledError，它不是故障，不应提示或上报。
+ */
+const isRequestCanceled = (error: unknown): error is AxiosError =>
+  axios.isAxiosError(error) && error.code === AxiosError.ERR_CANCELED;
 
-const isPlainObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+/**
+ * 可安全重放的幂等方法。
+ * 写操作（post / put / patch / delete）401 后重放可能重复提交且无幂等键，一律不重试。
+ */
+const RETRYABLE_METHODS = new Set(['get', 'head', 'options']);
 
-const pickMessageLikeField = (payload: Record<string, unknown>): string | undefined => {
-  const candidates = [payload.message, payload.msg, payload.error];
-
-  for (const candidate of candidates) {
-    if (typeof candidate === 'string' && candidate.trim()) {
-      return candidate.trim();
-    }
-
-    if (Array.isArray(candidate)) {
-      const firstMessage = candidate.find(
-        (item): item is string => typeof item === 'string' && item.trim().length > 0,
-      );
-      if (firstMessage) {
-        return firstMessage.trim();
-      }
-    }
-  }
-
-  return undefined;
-};
-
-const isBusinessEnvelope = <T>(payload: unknown): payload is HttpBusinessEnvelope<T> => {
-  if (!isPlainObject(payload)) {
-    return false;
-  }
-
-  if ('success' in payload) {
-    return true;
-  }
-
-  if ('data' in payload) {
-    return 'code' in payload || 'message' in payload || 'msg' in payload;
-  }
-
-  if ('code' in payload) {
-    return 'message' in payload || 'msg' in payload;
-  }
-
-  return false;
-};
-
-const isSuccessEnvelope = (payload: HttpBusinessEnvelope<unknown>): boolean => {
-  if (typeof payload.success === 'boolean') {
-    return payload.success;
-  }
-
-  if (payload.code === undefined) {
-    return true;
-  }
-
-  return HTTP_CONFIG.successCodes.has(payload.code);
-};
-
-const resolveErrorMessage = (error: unknown, fallbackMessage?: string): string => {
-  if (error instanceof HttpApiError) {
-    return error.message;
-  }
-
-  if (axios.isAxiosError(error)) {
-    const payload = error.response?.data;
-    if (isBusinessEnvelope(payload)) {
-      return readEnvelopeMessage(payload) ?? fallbackMessage ?? DEFAULT_HTTP_ERROR_MESSAGE;
-    }
-
-    if (isPlainObject(payload)) {
-      return pickMessageLikeField(payload) ?? fallbackMessage ?? DEFAULT_HTTP_ERROR_MESSAGE;
-    }
-
-    if (typeof payload === 'string' && payload.trim()) {
-      return payload;
-    }
-
-    if (error.code === AxiosError.ERR_NETWORK) {
-      return '网络异常，请检查网络连接';
-    }
-
-    if (error.code === AxiosError.ECONNABORTED) {
-      return '请求超时，请稍后重试';
-    }
-  }
-
-  if (error instanceof Error && error.message.trim()) {
-    return error.message;
-  }
-
-  return fallbackMessage ?? DEFAULT_HTTP_ERROR_MESSAGE;
-};
+const isRetryableMethod = (method?: string): boolean =>
+  RETRYABLE_METHODS.has(method?.toLowerCase() ?? 'get');
 
 const emitError = (error: HttpApiError, context: HttpErrorContext): void => {
   const config = context.config;
+
+  // 主动取消不是故障：不弹提示、不上报，只把标记透给调用方
+  if (error.isCanceled) {
+    return;
+  }
 
   if (error.statusCode === 401 && error.message === DEFAULT_HTTP_ERROR_MESSAGE) {
     error.message = DEFAULT_UNAUTHORIZED_MESSAGE;
   }
 
   if (!config?.skipGlobalErrorHandler) {
-    runtimeConfig.onError?.(error);
-    if (!runtimeConfig.onError) {
-      showToast({ type: 'error', message: error.message });
-    }
+    runtimeConfig.onError?.(error, { suppressToast: config?.suppressErrorToast });
   }
 
-  if (error.statusCode === 401 && !config?.skipUnauthorizedHandler) {
+  /*
+   * 401 登出跳转一轮只派发一次：
+   * 并发请求会在同一时刻全部 401，逐个派发会重复清会话、重复跳转登录。
+   * token 刷新成功（说明登录态已恢复）或重新注入配置时复位。
+   */
+  if (error.statusCode === 401 && !config?.skipUnauthorizedHandler && !unauthorizedDispatched) {
+    unauthorizedDispatched = true;
     runtimeConfig.onUnauthorized?.(error);
   }
 };
 
 const unwrapBusinessData = <T>(payload: unknown, response: AxiosResponse, config: HttpRequestConfig): T => {
+  if (config.skipBusinessEnvelopeUnwrap) {
+    return payload as T;
+  }
+
   if (!isBusinessEnvelope<T>(payload)) {
     return payload as T;
   }
@@ -171,11 +163,29 @@ const normalizeHttpError = (error: unknown, config?: HttpRequestConfig): HttpApi
     return error;
   }
 
+  // 取消请求：转成带 isCanceled 标记的 ApiError，跳过全局提示与上报
+  if (isRequestCanceled(error)) {
+    return new HttpApiError(DEFAULT_CANCELED_MESSAGE, {
+      statusCode: error.response?.status,
+      cause: error,
+      isCanceled: true,
+    });
+  }
+
   if (axios.isAxiosError(error)) {
+    // 网络中断 / 超时没有响应状态码，需要显式标注语义分类
+    const transportKind: HttpErrorKind | undefined =
+      error.code === AxiosError.ERR_NETWORK
+        ? 'network'
+        : error.code === AxiosError.ECONNABORTED
+          ? 'timeout'
+          : undefined;
+
     const normalized = new HttpApiError(resolveErrorMessage(error, config?.errorMessage), {
       statusCode: error.response?.status,
       response: error.response,
       cause: error,
+      ...(transportKind ? { kind: transportKind } : {}),
     });
 
     emitError(normalized, { config, response: error.response, axiosError: error });
@@ -192,13 +202,29 @@ const normalizeHttpError = (error: unknown, config?: HttpRequestConfig): HttpApi
 
 export const configureHttpClient = (config: HttpClientRuntimeConfig): void => {
   Object.assign(runtimeConfig, config);
+  // 注入配置意味着新的会话上下文：复位本轮登出派发标记
+  unauthorizedDispatched = false;
 };
+
+/**
+ * 清空运行时配置（测试隔离 / 主动登出）。
+ * 只 merge 不重置会让旧 token 与旧回调跨会话残留。
+ */
+export const resetHttpClientRuntimeConfig = (): void => {
+  (Object.keys(runtimeConfig) as (keyof HttpClientRuntimeConfig)[]).forEach((key) => {
+    delete runtimeConfig[key];
+  });
+  unauthorizedDispatched = false;
+  refreshPromise = null;
+};
+
+/** 判断错误是否为「请求被主动取消」（组件卸载 / 筛选切换 abort）。 */
+export const isCanceledError = (error: unknown): boolean =>
+  error instanceof HttpApiError && (error.isCanceled === true || error.kind === 'canceled');
 
 export const httpClient = axios.create({
   baseURL: HTTP_CONFIG.baseURL,
   timeout: HTTP_CONFIG.timeout,
-  // 开启 withCredentials：浏览器自动携带 HttpOnly Cookie（含 accessToken）
-  withCredentials: true,
   headers: {
     Accept: 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
@@ -214,22 +240,9 @@ httpClient.interceptors.request.use((config) => {
     headers.set('Content-Type', 'application/json;charset=UTF-8');
   }
 
-  // Token 认证：优先使用 HttpOnly Cookie（withCredentials），
-  // 仅当 runtimeConfig 显式提供 getAccessToken 时才走 Authorization header（兼容旧模式）
-  if (!requestConfig.skipAuth && !headers.get('Authorization')) {
-    const token = runtimeConfig.getAccessToken?.();
-    if (token) {
-      headers.set('Authorization', `Bearer ${token}`);
-    }
-  }
-
-  // CSRF Token：对有请求体的方法自动注入 X-CSRF-Token
-  const method = requestConfig.method?.toLowerCase();
-  if ((method === 'post' || method === 'put' || method === 'patch' || method === 'delete') && !headers.get('X-CSRF-Token')) {
-    const csrfToken = runtimeConfig.getCsrfToken?.();
-    if (csrfToken) {
-      headers.set('X-CSRF-Token', csrfToken);
-    }
+  const token = !requestConfig.skipAuth ? runtimeConfig.getAccessToken?.() : undefined;
+  if (token && !headers.get('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
   }
 
   requestConfig.headers = headers;
@@ -238,8 +251,62 @@ httpClient.interceptors.request.use((config) => {
 
 httpClient.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     const config = error.config as HttpRequestConfig | undefined;
+
+    // 401 时尝试自动刷新 token
+    // 排除 refresh 接口本身、已跳过 auth 的请求、已重试过的请求、非幂等写操作，
+    // 以及 skipTokenRefresh 声明「401 是业务错误而非登录态失效」的请求（如改密时当前密码错误）
+    if (
+      axios.isAxiosError(error) &&
+      error.response?.status === 401 &&
+      config &&
+      !config.skipAuth &&
+      !config.__isRetryRequest &&
+      !config.skipTokenRefresh &&
+      isRetryableMethod(config.method) &&
+      runtimeConfig.refreshAccessToken &&
+      runtimeConfig.getRefreshToken
+    ) {
+      const refreshToken = runtimeConfig.getRefreshToken();
+
+      if (refreshToken) {
+        try {
+          /*
+           * 复用进行中的 refresh Promise，避免并发请求同时刷新。
+           * onTokenRefreshed 放在 Promise 内部只调用一次：
+           * 并发等待的多个请求若各自回调，会重复清缓存、重复广播会话变更事件。
+           */
+          if (!refreshPromise) {
+            refreshPromise = runtimeConfig.refreshAccessToken(refreshToken)
+              .then((newAccessToken) => {
+                // 刷新成功说明登录态已恢复：复位登出派发标记，允许后续真正失效时再次派发
+                unauthorizedDispatched = false;
+                runtimeConfig.onTokenRefreshed?.(newAccessToken);
+                return newAccessToken;
+              })
+              .finally(() => {
+                refreshPromise = null;
+              });
+          }
+
+          const newAccessToken = await refreshPromise;
+
+          // 重试原始请求：走 AxiosHeaders.set 统一写入，避免大小写重复键导致旧 token 残留
+          // config.headers 的联合类型（AxiosHeaders | Partial<RawAxiosHeaders>）与 from() 入参不兼容，
+          // 需收窄为 RawAxiosHeaders；运行时 from() 对两种形态都能正确处理。
+          const retryHeaders = AxiosHeaders.from(config.headers as RawAxiosHeaders | undefined);
+          retryHeaders.set('Authorization', `Bearer ${newAccessToken}`);
+          config.headers = retryHeaders;
+          config.__isRetryRequest = true;
+
+          return httpClient.request(config);
+        } catch {
+          // 刷新失败：清除 token，走正常 401 流程
+        }
+      }
+    }
+
     return Promise.reject(normalizeHttpError(error, config));
   },
 );
@@ -265,35 +332,6 @@ const requestWithBody = <T = unknown, D = unknown>(
   data,
 });
 
-export const createKeyedInFlightRequest = <Args extends readonly unknown[], Result>(
-  resolveKey: (...args: Args) => string,
-  requestFactory: (...args: Args) => Promise<Result>,
-): ((...args: Args) => Promise<Result>) => {
-  const pendingRequests = new Map<string, Promise<Result>>();
-
-  return (...args: Args): Promise<Result> => {
-    const requestKey = resolveKey(...args);
-    const pendingRequest = pendingRequests.get(requestKey);
-    if (pendingRequest) {
-      return pendingRequest;
-    }
-
-    const request = requestFactory(...args).finally(() => {
-      pendingRequests.delete(requestKey);
-    });
-
-    pendingRequests.set(requestKey, request);
-    return request;
-  };
-};
-
-export const createSingletonInFlightRequest = <Args extends readonly unknown[], Result>(
-  requestFactory: (...args: Args) => Promise<Result>,
-): ((...args: Args) => Promise<Result>) => createKeyedInFlightRequest(
-  () => '__default__',
-  requestFactory,
-);
-
 export const http: HttpClientContract = {
   request,
   get: <T = unknown>(url: string, config?: HttpRequestOptions) =>
@@ -314,17 +352,6 @@ export const http: HttpClientContract = {
     requestWithBody<T, D>('put', url, data, config),
   patch: <T = unknown, D = unknown>(url: string, data?: D, config?: HttpRequestOptions<D>) =>
     requestWithBody<T, D>('patch', url, data, config),
-  upload: <T = unknown>(url: string, data: FormData, config?: HttpRequestOptions<FormData>) =>
-    request<T, FormData>({
-      ...config,
-      headers: {
-        ...config?.headers,
-        'Content-Type': 'multipart/form-data',
-      },
-      method: 'post',
-      url,
-      data,
-    }),
 };
 
 export { HttpApiError as ApiError };

@@ -2,9 +2,26 @@
 
 // ─── RadioGroup 容器 ──────────────────────────────────────────
 .radioGroup {
+  --radio-font-size: 1.3rem;
+  --radio-indicator-size: 1.6rem;
+  --radio-gap: 0.8rem;
+
   display: flex;
   flex-wrap: wrap;
-  gap: 0.8rem;
+  gap: var(--radio-gap);
+
+  // 尺寸档位：字号 / 指示器 / 选项间距同步缩放
+  &.sizeLarge {
+    --radio-font-size: 1.5rem;
+    --radio-indicator-size: 1.8rem;
+    --radio-gap: 1rem;
+  }
+
+  &.sizeSmall {
+    --radio-font-size: 1.2rem;
+    --radio-indicator-size: 1.4rem;
+    --radio-gap: 0.6rem;
+  }
 }
 
 // ─── 单个 Radio 项 ────────────────────────────────────────────
@@ -27,7 +44,7 @@
   align-items: center;
   gap: 0.6rem;
   cursor: pointer;
-  font-size: 1.3rem;
+  font-size: var(--radio-font-size);
   font-weight: 400;
   color: @text-main;
   transition: color 0.15s;
@@ -41,8 +58,8 @@
 
 // 圆形指示器（外环）
 .radioIndicator {
-  width: 1.6rem;
-  height: 1.6rem;
+  width: var(--radio-indicator-size);
+  height: var(--radio-indicator-size);
   border-radius: 9999px;
   border: 2px solid @border-color;
   background-color: @bg-white;

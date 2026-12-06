@@ -199,6 +199,28 @@ describe('Form – onFinishFailed 回调', () => {
         });
     });
 
+    it('提交阶段抛错不触发 onFinishFailed（业务异常不得被当成字段错误表）', async () => {
+        const user = userEvent.setup();
+        const onFinishFailed = vi.fn();
+        const onFinish = vi.fn(async () => {
+            throw new Error('接口失败');
+        });
+        render(
+            <Form onFinish={onFinish} onFinishFailed={onFinishFailed}>
+                <FormItem name="remark">
+                    <TextInput placeholder="remark" />
+                </FormItem>
+                <button type="submit">提交</button>
+            </Form>,
+        );
+        await user.click(screen.getByRole('button'));
+        await waitFor(() => {
+            expect(onFinish).toHaveBeenCalled();
+        });
+        // 页面侧会用 Object.values(errors).find(Boolean) 取文案，传入 ApiError 会弹出 'ApiError'
+        expect(onFinishFailed).not.toHaveBeenCalled();
+    });
+
     it('未传 onFinishFailed 时校验失败不抛出', async () => {
         const user = userEvent.setup();
         render(

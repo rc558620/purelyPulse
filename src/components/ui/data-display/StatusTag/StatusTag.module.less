@@ -1,0 +1,66 @@
+@import (reference) '@styles/variables.less';
+
+// ─── 全局状态标签（六态卡状态 / 通用色调）──────────────────────────
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid transparent;
+  border-radius: @radius-full;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+// ─── 尺寸 ──────────────────────────────────────────────────────
+.sizeSm {
+  padding: 0.2rem 0.6rem;
+  font-size: 1.1rem;
+}
+
+.sizeMd {
+  padding: 0.3rem 0.8rem;
+  font-size: 1.2rem;
+}
+
+// ─── 色调（使用设计令牌，禁止裸色值）──────────────────────────
+.toneSuccess {
+  background-color: fade(@green-500, 12%);
+  color: @green-600;
+  border-color: fade(@green-500, 30%);
+}
+
+.toneWarning {
+  background-color: fade(@amber-500, 12%);
+  color: @amber-700;
+  border-color: fade(@amber-500, 30%);
+}
+
+.toneDanger {
+  background-color: fade(@red-500, 12%);
+  color: @red-600;
+  border-color: fade(@red-500, 30%);
+}
+
+.toneInfo {
+  background-color: fade(@blue-500, 12%);
+  color: @blue-600;
+  border-color: fade(@blue-500, 30%);
+}
+
+.toneNeutral {
+  background-color: @bg-slate-100;
+  color: @text-sub;
+  border-color: @border-color;
+}
+
+// 前置状态圆点：继承当前文字色，随色调联动
+.dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: @radius-full;
+  background-color: currentColor;
+  flex-shrink: 0;
+}

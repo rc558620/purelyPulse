@@ -1,0 +1,146 @@
+@import (reference) '@styles/variables.less';
+
+// 行内操作按钮：单一密度档（3rem 高 / 0.8rem 圆角 / 1.2rem 字号）
+.inlineBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0 1.1rem;
+  border-radius: 0.8rem;
+  background-color: @bg-card;
+  font-family: inherit;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// ─── 尺寸 ────────────────────────────────────────────────────
+// small：列表行 / 卡片内的操作簇；medium：操作栏、空态等栏级按钮
+.size-small {
+  height: 3rem;
+  font-size: 1.2rem;
+}
+
+.size-medium {
+  height: 3.6rem;
+  padding: 0 1.4rem;
+  font-size: 1.3rem;
+}
+
+// 胶囊形状：页头/工具条内的强调小按钮（如「+ 新增」）
+.pill {
+  border-radius: 9999px;
+  padding: 0 1.4rem;
+}
+
+// ─── 变体：primary（主色描边）─────────────────────────────────
+.variant-primary {
+  color: @primary;
+  border: 1px solid @primary;
+
+  &:hover:not(:disabled) {
+    background-color: fade(@primary, 8%);
+  }
+
+  &.filled {
+    color: #fff;
+    background-color: @primary;
+
+    &:hover:not(:disabled) {
+      background-color: darken(@primary, 5%);
+    }
+  }
+}
+
+// ─── 变体：danger（危险描边）───────────────────────────────────
+.variant-danger {
+  color: @danger;
+  border: 1px solid @danger;
+
+  &:hover:not(:disabled) {
+    background-color: fade(@danger, 8%);
+  }
+
+  // 浅红底：悬停反白，与列表删除按钮的既有交互一致
+  &.filled {
+    background-color: fade(@danger, 6%);
+
+    &:hover:not(:disabled) {
+      color: #fff;
+      background-color: @danger;
+    }
+  }
+}
+
+// ─── 变体：ghost（次要描边）────────────────────────────────────
+.variant-ghost {
+  color: @text-sub;
+  border: 1px solid @border-color;
+
+  &:hover:not(:disabled) {
+    background-color: @bg-slate-100;
+  }
+
+  &.filled {
+    background-color: @bg-slate-100;
+  }
+}
+
+// ─── 变体：warning（警示提示，告警条内重试）────────────────────
+.variant-warning {
+  color: @warning-dark;
+  border: 1px solid fade(@warning, 35%);
+
+  &:hover:not(:disabled) {
+    background-color: fade(@warning, 12%);
+  }
+
+  &.filled {
+    background-color: fade(@warning, 12%);
+
+    &:hover:not(:disabled) {
+      background-color: fade(@warning, 20%);
+    }
+  }
+}
+
+// ─── 变体：success（正向确认，接单 / 出餐 / 完成）────────────────
+.variant-success {
+  color: @success;
+  border: 1px solid @success;
+
+  &:hover:not(:disabled) {
+    background-color: fade(@success, 8%);
+  }
+
+  &.filled {
+    color: #fff;
+    background-color: @success;
+
+    &:hover:not(:disabled) {
+      background-color: @success-dark;
+    }
+  }
+}
+
+// ─── 加载状态 ────────────────────────────────────────────────
+@keyframes inlineActionSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner {
+  animation: inlineActionSpin 0.8s linear infinite;
+  flex-shrink: 0;
+}

@@ -14,13 +14,13 @@
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  padding: 0 1rem;
-  height: 4rem;
+  padding: 0 @form-padding-x-md;
+  height: @form-height-date;
   border-radius: @radius-md;
   border: 1.5px solid fade(@primary, 40%);
   background-color: fade(@primary, 6%);
   color: darken(@primary, 10%);
-  font-size: 1.3rem;
+  font-size: @form-font-md;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -70,22 +70,11 @@
   min-width: 0;
 }
 
-.dateRangeSep {
-  font-size: 1.4rem;
-  color: @text-slate-400;
-  flex-shrink: 0;
-  user-select: none;
-}
-
 .dateRangeRowReversed {
   .dateRangeItem {
     :global(.trigger) {
       border-color: @profit-red;
     }
-  }
-
-  .dateRangeSep {
-    color: @profit-red;
   }
 }
 

@@ -7,11 +7,19 @@
   min-width: 0;
 }
 
+// 字号不写在 .name 上：由档位类单独声明，避免与档位类同权重互相覆盖
 .name {
-  font-size: 1.6rem;
   color: @text-main;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.sizeMd {
+  font-size: 1.6rem;
+}
+
+.sizeSm {
+  font-size: 1.4rem;
 }

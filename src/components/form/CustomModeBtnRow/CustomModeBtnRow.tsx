@@ -22,6 +22,15 @@ import { memo } from 'react';
 import { cx } from '@utils/utils';
 import styles from './CustomModeBtnRow.module.less';
 import { CalendarIcon, RangeIcon } from '@components/form/_shared/icons';
+import { useFormSize } from '../context';
+import type { FormSize } from '../types';
+
+/** 图标尺寸随档位缩放，保持与按钮字号匹配。 */
+const ICON_SIZE: Record<FormSize, number> = {
+  large: 15,
+  medium: 13,
+  small: 12,
+};
 
 // ─── Props ──────────────────────────────────────────────────────
 
@@ -40,6 +49,8 @@ export interface CustomModeBtnRowProps {
   onToggleCustomDate: () => void;
   /** 点击第二个按钮（日期范围）的回调 */
   onToggleCustomRange: () => void;
+  /** 按钮尺寸，默认 medium（未传时继承 Form 的 size）。 */
+  size?: FormSize;
 }
 
 // ─── 组件 ─────────────────────────────────────────────────────
@@ -50,7 +61,10 @@ const CustomModeBtnRow = memo<CustomModeBtnRowProps>(({
   extraBtnText,
   onToggleCustomDate,
   onToggleCustomRange,
+  size,
 }) => {
+  const resolvedSize = useFormSize(size);
+  const iconSize = ICON_SIZE[resolvedSize];
   // Bug6 互斥保护：isCustomDate 与 isCustomRange 不应同时为 true
   // 若同时为 true，优先激活 isCustomDate，将 isCustomRange 视为 false
   const isCustomDate  = isCustomDateRaw;
@@ -68,13 +82,15 @@ const CustomModeBtnRow = memo<CustomModeBtnRowProps>(({
           styles.customModeBtn,
           isCustomDate && styles.customModeBtnActive,
           isDateBtnDisabled && styles.customModeBtnDisabled,
+          resolvedSize === 'large' && styles.sizeLarge,
+          resolvedSize === 'small' && styles.sizeSmall,
         )}
         onClick={onToggleCustomDate}
         aria-pressed={isCustomDate}
         aria-label={extraBtnText}
         aria-disabled={isDateBtnDisabled || undefined}
       >
-        <CalendarIcon size={13} style={{ flexShrink: 0 }} />
+        <CalendarIcon size={iconSize} className={styles.customModeBtnIcon} />
         <span className={styles.customModeBtnText}>{extraBtnText}</span>
       </button>
       <button
@@ -83,13 +99,15 @@ const CustomModeBtnRow = memo<CustomModeBtnRowProps>(({
           styles.customModeBtn,
           isCustomRange && styles.customModeBtnActive,
           isRangeBtnDisabled && styles.customModeBtnDisabled,
+          resolvedSize === 'large' && styles.sizeLarge,
+          resolvedSize === 'small' && styles.sizeSmall,
         )}
         onClick={onToggleCustomRange}
         aria-pressed={isCustomRange}
         aria-label="选择日期范围"
         aria-disabled={isRangeBtnDisabled || undefined}
       >
-        <RangeIcon size={13} style={{ flexShrink: 0 }} />
+        <RangeIcon size={iconSize} className={styles.customModeBtnIcon} />
         <span className={styles.customModeBtnText}>日期范围</span>
       </button>
     </div>

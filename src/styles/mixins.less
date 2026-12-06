@@ -85,3 +85,117 @@
     color: @profit-red;
   }
 }
+
+// ─── 浮动通知卡片基础（服务呼叫 / 团购券新订单等全局通知共用）────────────
+// 使用方在各自 CSS Module 中：@import (reference) '@styles/mixins.less';
+// 再在 .notice 内调用外壳 mixin，并自行覆盖边框色/背景渐变/内容区差异。
+
+// 滑入动画（右上角弹出）
+.notice-card-slide-in() {
+  @keyframes noticeSlideInFromRight {
+    from {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  animation: noticeSlideInFromRight 0.3s ease-out;
+}
+
+// 卡片外壳：布局 / 边框 / 圆角 / 阴影 / 动画 / 移动端适配（不含左侧色条与背景渐变）
+.notice-card-shell() {
+  position: relative;
+  overflow: hidden;
+  padding: 1.4rem 1.4rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 1.4rem 3.4rem rgba(15, 23, 42, 0.1);
+  pointer-events: auto;
+  backdrop-filter: blur(10px);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  .notice-card-slide-in();
+
+  @media (min-width: 769px) {
+    padding: 1.6rem 1.6rem 1.4rem;
+  }
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 1.8rem 4rem rgba(15, 23, 42, 0.14);
+  }
+}
+
+// 通知标题
+.notice-card-title() {
+  display: -webkit-box;
+  color: #111827;
+  font-size: 1.5rem;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-clamp: 1;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+}
+
+// 通知描述（默认最多两行，使用方可按需覆盖 line-clamp）
+.notice-card-description() {
+  margin: 0.4rem 0 0;
+  color: #6b7280;
+  font-size: 1.3rem;
+  line-height: 1.5;
+  word-break: break-word;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+// 关闭按钮（右上角圆形）
+.notice-card-close-button() {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.2rem;
+  width: 3rem;
+  height: 3rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(17, 24, 39, 0.04);
+  color: #6b7280;
+  cursor: pointer;
+  font-size: 1.8rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+
+  &:hover {
+    background: rgba(17, 24, 39, 0.08);
+    color: #111827;
+    transform: scale(1.04);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  @media (max-width: 768px) {
+    top: 1rem;
+    right: 1rem;
+    width: 2.8rem;
+    height: 2.8rem;
+    font-size: 1.8rem;
+  }
+}

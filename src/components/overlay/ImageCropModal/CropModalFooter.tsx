@@ -1,5 +1,6 @@
 // 裁剪弹窗底部按钮区：取消 / 使用原图（可选）/ 确定裁剪
 import React from 'react';
+import Button from '@components/ui/action/Button';
 import styles from './ImageCropModal.module.less';
 
 interface CropModalFooterProps {
@@ -20,19 +21,17 @@ const CropModalFooter: React.FC<CropModalFooterProps> = ({
 }) => (
   <div className={styles.modalFooter}>
     {/* 取消按钮 */}
-    <button type="button" className={styles.cancelBtn} onClick={onCancel}>
+    <Button variant="secondary" onClick={onCancel}>
       取消
-    </button>
+    </Button>
     {/* 使用原图（可选） */}
     {onUseOriginal && (
-      <button type="button" className={styles.originalBtn} onClick={onUseOriginal}>
+      <Button variant="secondary" onClick={onUseOriginal}>
         使用原图
-      </button>
+      </Button>
     )}
     {/* 确定裁剪 */}
-    <button type="button" className={styles.confirmBtn} onClick={onConfirm}>
-      确定裁剪
-    </button>
+    <Button onClick={onConfirm}>确定裁剪</Button>
   </div>
 );
 

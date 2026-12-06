@@ -1,0 +1,19 @@
+@import (reference) '../../../styles/variables.less';
+
+// 表单控件尺寸档位：组件基础样式即 medium（@form-* -md），
+// 仅需在根/trigger 类上追加 sizeLarge / sizeSmall 覆盖 CSS 变量，
+// 子元素（文本、图标插槽）通过 var() 自动跟随，避免逐处改字号与内边距。
+
+// 大号：登录、首次配置、金额主导入等大表单
+.formSizeLarge() {
+  --form-height: @form-height-lg;
+  --form-font-size: @form-font-lg;
+  --form-padding-x: @form-padding-x-lg;
+}
+
+// 小号：桌面工具条筛选、表格行内编辑、密集操作区
+.formSizeSmall() {
+  --form-height: @form-height-sm;
+  --form-font-size: @form-font-sm;
+  --form-padding-x: @form-padding-x-sm;
+}

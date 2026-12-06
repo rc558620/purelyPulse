@@ -12,11 +12,13 @@ import {
 } from './PullRefreshLoadMore.constants';
 import type { PullRefreshLoadMoreProps, PullRefreshTextConfig } from './PullRefreshLoadMore.types';
 import { usePullRefreshLoadMore } from './usePullRefreshLoadMore';
+import { useOverlayScrollbar } from './hooks/useOverlayScrollbar';
 import BackToTopButton from './components/BackToTopButton/BackToTopButton';
 import LoadMoreFooter from './components/LoadMoreFooter/LoadMoreFooter';
 import PullRefreshViewport from './components/PullRefreshViewport/PullRefreshViewport';
 import RefreshIndicator from './components/RefreshIndicator/RefreshIndicator';
 import RefreshRetryButton from './components/RefreshRetryButton/RefreshRetryButton';
+import ScrollbarOverlay from './components/ScrollbarOverlay/ScrollbarOverlay';
 import styles from './PullRefreshLoadMore.module.less';
 
 const PullRefreshLoadMore: React.FC<PullRefreshLoadMoreProps> = memo(({
@@ -107,6 +109,16 @@ const PullRefreshLoadMore: React.FC<PullRefreshLoadMoreProps> = memo(({
 
   const didMountRef = useRef(false);
 
+  // 覆盖式滚动条：替代会挤占内容宽度的原生滚动条
+  const scrollbarRailRef = useRef<HTMLDivElement | null>(null);
+  const scrollbarThumbRef = useRef<HTMLDivElement | null>(null);
+  useOverlayScrollbar({
+    containerRef,
+    contentRef,
+    railRef: scrollbarRailRef,
+    thumbRef: scrollbarThumbRef,
+  });
+
   const refreshable = Boolean(onRefresh) && !disabled;
   const loadable = Boolean(onLoadMore) && !disabled;
   const refreshLabel = getRefreshIndicatorLabel(refreshStatus, texts);
@@ -161,6 +173,9 @@ const PullRefreshLoadMore: React.FC<PullRefreshLoadMoreProps> = memo(({
       >
         {children}
       </PullRefreshViewport>
+
+      {/* 覆盖式滚动条：叠在滚动区右侧，不参与内容布局 */}
+      <ScrollbarOverlay railRef={scrollbarRailRef} thumbRef={scrollbarThumbRef} />
 
       <RefreshRetryButton
         visible={refreshable && refreshStatus === 'error'}

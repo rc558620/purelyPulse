@@ -613,11 +613,16 @@
   background: linear-gradient(135deg, rgba(132, 204, 22, 0.12) 0%, rgba(16, 185, 129, 0.06) 100%);
   border: 1px solid fade(@primary, 22%);
   border-radius: @radius-lg;
+  margin-top: 1.6rem;
   padding: 1.6rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1.2rem;
+
+  @media (min-width: @bp-mobile) {
+    margin-top: 2rem;
+  }
 }
 
 .regionSummaryLeft {

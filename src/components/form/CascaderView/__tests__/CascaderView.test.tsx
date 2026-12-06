@@ -20,6 +20,9 @@
  *  - Form + FormItem 集成
  */
 
+// 必须走 /vitest 子入口补匹配器类型：默认入口只扩展 jest 命名空间，
+// 当本文件被 IDE 归到未加载该类型的 project 时，toHaveAttribute 等断言会报 ts(2339)
+import '@testing-library/jest-dom/vitest';
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -315,7 +318,27 @@ describe('CascaderView – PC 模式级联交互', () => {
     });
 });
 
-// ─── 8. Form + FormItem 集成 ─────────────────────────────────────────────────
+// ─── 8. PC 面板 Portal 挂载 ──────────────────────────────────────────────────
+
+describe('CascaderView – PC 面板 Portal', () => {
+    it('PC 面板挂载到 body，不被父容器 overflow 裁切', async () => {
+        const user = userEvent.setup();
+        const { container } = render(
+            <div style={{ width: 200, overflow: 'hidden' }}>
+                <CascaderView options={OPTIONS} mode="pc" />
+            </div>,
+        );
+
+        await user.click(container.querySelector('[role="combobox"]')!);
+
+        const panel = await screen.findByRole('listbox');
+        // Portal 到 body：不在被裁切的父容器内
+        expect(panel.parentElement).toBe(document.body);
+        expect(container.contains(panel)).toBe(false);
+    });
+});
+
+// ─── 9. Form + FormItem 集成 ─────────────────────────────────────────────────
 
 describe('CascaderView – Form 集成', () => {
     it('FormItem 校验失败时显示 error 文案', async () => {

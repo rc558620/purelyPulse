@@ -1,4 +1,5 @@
 import type React from 'react';
+import type { FormSize } from '../types';
 
 export type SelectValue = string | number;
 export type SelectMode = 'single' | 'multiple';
@@ -37,10 +38,14 @@ interface SelectViewSharedProps {
   allowClear?: boolean;
   /** 是否禁用整个选择器（不可打开面板、不可清除、视觉态变灰）。 */
   disabled?: boolean;
+  /** 由 FormItem 注入的 label 关联 id，落在 trigger 上供读屏关联。 */
+  'aria-labelledby'?: string;
   className?: string;
   triggerClassName?: string;
   textClassName?: string;
   optionRender?: SelectOptionRender;
+  /** 选择框尺寸，默认 medium（未传时继承 Form 的 size）。 */
+  size?: FormSize;
 }
 
 export interface SingleSelectViewProps extends SelectViewSharedProps {

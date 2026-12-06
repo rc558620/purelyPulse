@@ -64,10 +64,10 @@
         gap: 0.8rem;
     }
 
+    // 高度已在基础样式固定 44px，这里只处理窄屏堆叠
     .modalCancelBtn,
     .modalConfirmBtn {
         width: 100%;
-        min-height: 4.4rem;
     }
 }
 
@@ -113,7 +113,7 @@
 
 .modalTitle {
     font-size: 1.8rem;
-    font-weight: 700;
+    font-weight: 600;
     color: @text-main;
     margin: 0 0 0.8rem;
     text-align: center;
@@ -135,12 +135,15 @@
 
 .modalCancelBtn {
     flex: 1;
-    padding: 1.2rem;
+    // 底部操作按钮统一 44px（与全站表单控件同高），字号 1.4rem
+    height: @form-height-md;
+    box-sizing: border-box;
+    padding: 0 1.2rem;
     border-radius: @radius-lg;
     background-color: @bg-slate-100;
     border: 1px solid @border-color;
     color: @text-sub;
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s;
@@ -159,13 +162,16 @@
 
 .modalConfirmBtn {
     flex: 1;
-    padding: 1.2rem;
+    // 底部操作按钮统一 44px（与全站表单控件同高），字号 1.4rem
+    height: @form-height-md;
+    box-sizing: border-box;
+    padding: 0 1.2rem;
     border-radius: @radius-lg;
     background-color: @blue-500;
     border: none;
     color: #fff;
-    font-size: 1.5rem;
-    font-weight: 700;
+    font-size: 1.4rem;
+    font-weight: 600;
     cursor: pointer;
     transition: all 0.2s;
     box-shadow: 0 4px 12px fade(@blue-500, 30%);

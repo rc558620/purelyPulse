@@ -2,6 +2,16 @@
 export const safeNum = (value: number | undefined | null, fallback = 0): number =>
   typeof value === 'number' && !isNaN(value) ? value : fallback;
 
+/** 中国大陆手机号最大长度。 */
+export const MAINLAND_PHONE_MAX_LENGTH = 11;
+
+/** 中国大陆手机号校验规则（1 开头，第二位 3-9，共 11 位）。 */
+export const MAINLAND_PHONE_PATTERN: RegExp = /^1[3-9]\d{9}$/;
+
+/** 手机号输入清洗：仅保留数字，且到 11 位后不可继续输入。 */
+export const sanitizePhoneInput = (value: string): string =>
+  value.replace(/\D/g, '').slice(0, MAINLAND_PHONE_MAX_LENGTH);
+
 // 安全字符串显示（防 null/undefined）
 export const safeStr = (str: string | undefined | null, fallback = ''): string =>
   typeof str === 'string' ? str : fallback;
@@ -18,28 +28,19 @@ export function dirOf(n: number): 'up' | 'down' | 'flat' {
 
 /** 数组安全判定 */
 export const isNonEmptyArray = <T>(arr: T[] | undefined | null): arr is T[] =>
-  Array.isArray(arr) && arr.length > 0;
+  arr instanceof Array && arr.length > 0;
 
-// 金额计算权归属后端：前端不做求和、折扣、差价等任何业务金额运算，
-// 业务金额的展示值优先使用后端下发的 xxxDisplay 字段；本处只提供纯展示格式化。
+/** 金额格式化：中文本地化，最多保留 2 位小数（¥3,200 / ¥12.5） */
+export const fmtAmount = (n: number): string =>
+  n.toLocaleString('zh-CN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
 /**
- * 金额展示格式化：只解决「怎么显示」，不做任何业务计算。
- *
- * 先过滤 null / undefined / NaN / Infinity，再按中文本地化输出千分位，最多保留 2 位小数。
- * @param value - 后端下发的金额数值（元）
- * @returns 形如 `3,200` / `12.5` 的展示文案
+ * 后端金额（分）转元展示字符串：整数元不带小数，否则保留两位。
+ * 纯展示，金额计算权归后端；替换提现链路三处各自的 centsToYuanDisplay。
  */
-export const fmtAmount = (value: number | null | undefined): string => {
-  const normalized = safeNum(value);
-  if (!Number.isFinite(normalized)) {
-    return '0';
-  }
-
-  return normalized.toLocaleString('zh-CN', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  });
+export const formatCentsToYuan = (cents: number): string => {
+  const yuan = safeNum(cents) / 100;
+  return yuan % 1 === 0 ? String(yuan) : yuan.toFixed(2);
 };
 
 /** 千分位格式化（不改变小数精度） */

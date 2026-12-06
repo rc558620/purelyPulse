@@ -1,6 +1,7 @@
 /* src/components/CascaderView/CascaderView.module.less */
 
 @import (reference) '../../../styles/variables.less';
+@import (reference) '../_shared/size.less';
 
 /* 最外层容器，PC 下拉定位的锚点 */
 .cascader-wrapper {
@@ -10,17 +11,21 @@
 
 /* 输入框触发区域 —— 对齐 Input.module.less 的 .inputWrapper 样式 */
 .cascader-input {
+  --form-height: @form-height-md;
+  --form-font-size: @form-font-md;
+  --form-padding-x: @form-padding-x-md;
+
   position: relative;
   display: flex;
   align-items: center;
   width: 100%;
-  height: 5rem;
+  height: var(--form-height);
   background-color: @bg-white;
   border: 1px solid @border-color;
   border-radius: @radius-lg;
   transition: border-color 0.2s, background-color 0.2s;
   cursor: pointer;
-  padding: 0 1.6rem;
+  padding: 0 var(--form-padding-x);
   -webkit-tap-highlight-color: transparent;
 
   &:hover {
@@ -47,7 +52,7 @@
 
   &-text {
     flex: 1;
-    font-size: 1.6rem;
+    font-size: var(--form-font-size);
     color: @text-main;
     line-height: 1.031;
     overflow: hidden;
@@ -57,7 +62,7 @@
 
   &-placeholder {
     flex: 1;
-    font-size: 1.6rem;
+    font-size: var(--form-font-size);
     color: @text-slate-400;
     line-height: 1.031;
     overflow: hidden;
@@ -85,6 +90,14 @@
     &.cascader-input-open {
       border-color: @rose-500;
     }
+  }
+
+  &.sizeLarge {
+    .formSizeLarge();
+  }
+
+  &.sizeSmall {
+    .formSizeSmall();
   }
 }
 
@@ -238,19 +251,28 @@
 }
 
 /* ===== PC 端级联下拉面板 ===== */
+/* Portal 到 body + fixed 定位；坐标由 CascaderView 运行时写入 CSS 变量，
+   不再受弹窗等祖先容器 overflow 裁切 */
 .cascader-dropdown-pc {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
+  position: fixed;
+  top: var(--cascader-dropdown-top, auto);
+  bottom: var(--cascader-dropdown-bottom, auto);
+  left: var(--cascader-dropdown-left, 0);
   z-index: @z-dropdown-pc;
   background: @bg-white;
   border: 1px solid @border-color;
   border-radius: @radius-md;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08), 0 3px 6px rgba(0, 0, 0, 0.04);
+  max-width: calc(100vw - 1.6rem);
 
   // 入场：从顶部原点缩放展开（对齐 Ant Design 5 antSlideUpIn）
   transform-origin: 0% 0%;
   animation: cascaderSlideUpIn 0.2s cubic-bezier(0.23, 1, 0.32, 1) both;
+
+  /* 向上弹出时缩放原点改为底部，避免视觉上从顶部「蹭」出来 */
+  &.cascader-dropdown-pc-top {
+    transform-origin: 0% 100%;
+  }
 
   @keyframes cascaderSlideUpIn {
     0% {
@@ -280,17 +302,20 @@
   }
 }
 
-/* 多列容器，横向排布 */
+/* 多列容器，横向排布；高度上限由父级按视口可用空间写入变量收敛 */
 .cascader-menus {
   display: flex;
   min-width: 160px;
-  max-height: 28rem;
+  max-height: var(--cascader-menus-max-height, 28rem);
 }
 
 /* 单列菜单 */
 .cascader-menu {
-  min-width: 160px;
+  flex: 1 1 160px;
+  /* 窄屏下允许等比收缩，避免三列总宽超出视口 */
+  min-width: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 4px 0;
 
   /* 相邻列之间的分隔线 */
@@ -323,6 +348,13 @@
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 0.15s ease, color 0.15s ease;
+
+  /* 列被压缩时文本省略，避免撑破面板 */
+  > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 
   &:hover {
     background-color: @bg-slate-50;

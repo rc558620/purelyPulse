@@ -3,6 +3,7 @@ import { SmallCloseIcon, ChevronDownIcon } from '@components/form/_shared/icons'
 import useDeviceType from '@components/form/_shared/useDeviceType';
 import usePickerPopup from '@components/form/_shared/usePickerPopup';
 import { cx } from '@utils/utils';
+import { useFormSize } from '../context';
 import SelectMobilePanel from './SelectMobilePanel';
 import SelectPcDropdown from './SelectPcDropdown';
 import styles from './SelectView.module.less';
@@ -123,10 +124,13 @@ export function SelectView(props: SelectViewProps): React.JSX.Element {
     allowClear = false,
     disabled = false,
     className,
+    'aria-labelledby': ariaLabelledBy,
     triggerClassName,
     textClassName,
     optionRender,
+    size,
   } = props;
+  const resolvedSize = useFormSize(size);
   const isMultiple = mode === 'multiple';
   const isMobile = useDeviceType(displayMode);
   const isControlled = Object.prototype.hasOwnProperty.call(props, 'value');
@@ -214,6 +218,8 @@ export function SelectView(props: SelectViewProps): React.JSX.Element {
           status === 'error' && styles['select-input-error'],
           visible && styles['open-state'],
           disabled && styles['select-input-disabled'],
+          resolvedSize === 'large' && styles.sizeLarge,
+          resolvedSize === 'small' && styles.sizeSmall,
           triggerClassName,
         )}
         onClick={handleTriggerOpenGuarded}
@@ -223,6 +229,7 @@ export function SelectView(props: SelectViewProps): React.JSX.Element {
         aria-expanded={visible}
         aria-haspopup="listbox"
         aria-disabled={disabled || undefined}
+        aria-labelledby={ariaLabelledBy}
       >
         {prefix && <div className={styles['select-input-prefix']}>{prefix}</div>}
 

@@ -1,0 +1,28 @@
+@import (reference) '@styles/variables.less';
+
+// ─── 统一加载态：扫码点单页视觉规范，内容水平垂直居中 ───
+.loadingState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+  width: 100%;
+  min-height: 24rem;
+  // 无确定高度的容器内也保持居中，且不因加载文案切换造成跳变
+  padding: 1.6rem 0;
+  box-sizing: border-box;
+}
+
+// 整页 / 整区加载：撑满父容器剩余高度后上下居中
+.isFullHeight {
+  height: 100%;
+}
+
+.loadingText {
+  margin: 0;
+  font-size: 1.4rem;
+  line-height: 1.5;
+  color: fade(@text-main, 72%);
+  text-align: center;
+}

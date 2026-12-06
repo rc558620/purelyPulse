@@ -23,6 +23,8 @@
  */
 import { memo, useCallback } from 'react';
 import DayPicker from '@components/form/DayPicker';
+import { useFormSize } from '../context';
+import type { FormSize } from '../types';
 import styles from './DateRangePicker.module.less';
 
 // ─── 工具 ─────────────────────────────────────────────────────
@@ -52,6 +54,8 @@ export interface DateRangePickerProps {
   displayMode?:  'mobile' | 'pc';
   /** PC 端弹出位置：'top' | 'bottom'，默认 'bottom' */
   popupPlacement?: 'top' | 'bottom';
+  /** 选择框尺寸，默认 medium（未传时继承 Form 的 size），透传给两个 DayPicker。 */
+  size?: FormSize;
 }
 
 // ─── 组件 ─────────────────────────────────────────────────────
@@ -70,7 +74,9 @@ const DateRangePicker = memo<DateRangePickerProps>(({
   onClear,
   displayMode,
   popupPlacement = 'bottom',
+  size,
 }) => {
+  const resolvedSize = useFormSize(size);
 
   // ── Bug1: 开始日期变更时，若晚于结束日期则自动对齐 ──
   const handleStartChange = useCallback(
@@ -119,9 +125,9 @@ const DateRangePicker = memo<DateRangePickerProps>(({
           onClear={handleClearStart}
           displayMode={displayMode}
           popupPlacement={popupPlacement}
+          size={resolvedSize}
         />
       </div>
-      <div className={styles.dateRangeSep} aria-hidden="true">→</div>
       <div className={styles.dateRangeItem}>
         <DayPicker
           year={endYear}
@@ -131,6 +137,7 @@ const DateRangePicker = memo<DateRangePickerProps>(({
           onClear={handleClearEnd}
           displayMode={displayMode}
           popupPlacement={popupPlacement}
+          size={resolvedSize}
         />
       </div>
     </div>

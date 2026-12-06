@@ -1,6 +1,7 @@
 /* src/components/SelectView/SelectView.module.less */
 
 @import (reference) '../../../styles/variables.less';
+@import (reference) '../_shared/size.less';
 
 /* 最外层容器 */
 .select-wrapper {
@@ -9,16 +10,20 @@
 
 /* 输入框触发区域 */
 .select-input {
+  --form-height: @form-height-md;
+  --form-font-size: @form-font-md;
+  --form-padding-x: @form-padding-x-md;
+
   position: relative;
   display: flex;
   align-items: center;
-  height: 5rem;
+  height: var(--form-height);
   background-color: @bg-white;
   border: 1px solid @border-color;
   border-radius: @radius-lg;
   transition: all 0.3s;
   cursor: pointer;
-  padding: 0 1.6rem;
+  padding: 0 var(--form-padding-x);
   -webkit-tap-highlight-color: transparent;
 
   &:hover {
@@ -76,7 +81,7 @@
   &-text {
     flex: 1;
     min-width: 0;
-    font-size: 1.6rem;
+    font-size: var(--form-font-size);
     color: @text-main;
     line-height: 1.031;
     overflow: hidden;
@@ -87,7 +92,7 @@
   &-placeholder {
     flex: 1;
     min-width: 0;
-    font-size: 1.6rem;
+    font-size: var(--form-font-size);
     color: @text-slate-400;
     line-height: 1.031;
     overflow: hidden;
@@ -158,6 +163,14 @@
     &.open {
       transform: rotate(180deg);
     }
+  }
+
+  &.sizeLarge {
+    .formSizeLarge();
+  }
+
+  &.sizeSmall {
+    .formSizeSmall();
   }
 }
 

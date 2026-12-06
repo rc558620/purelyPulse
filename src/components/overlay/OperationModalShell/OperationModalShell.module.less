@@ -96,8 +96,8 @@
 
 .headerTitle {
   flex: 1;
-  font-size: 1.8rem;
-  font-weight: 700;
+  font-size: 1.6rem;
+  font-weight: 600;
   color: @text-main;
   margin: 0;
 }
@@ -150,14 +150,15 @@
 
 .cancelBtn {
   flex: 1;
-  min-height: 4.8rem;
-  padding: 1.3rem;
+  // 弹窗底部操作按钮统一 44px（与全站表单控件同高），字号 1.4rem
+  height: @form-height-md;
+  padding: 0 1.3rem;
   border-radius: @radius-lg;
   background-color: @bg-slate-100;
-  border: 1.5px solid @border-color;
+  border: 1px solid @border-color;
   box-sizing: border-box;
   color: @text-sub;
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-weight: 500;
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
@@ -167,14 +168,15 @@
 
 .confirmBtn {
   flex: 2;
-  min-height: 4.8rem;
-  padding: 1.3rem;
+  // 弹窗底部操作按钮统一 44px（与全站表单控件同高），字号 1.4rem
+  height: @form-height-md;
+  padding: 0 1.3rem;
   border-radius: @radius-lg;
   background-color: @primary;
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   box-sizing: border-box;
   color: #fff;
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-weight: 500;
   cursor: pointer;
   display: inline-flex;

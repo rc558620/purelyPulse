@@ -3,6 +3,10 @@ import { safeNum } from '@utils/utils';
 export const DEFAULT_HTTP_TIMEOUT = 15000;
 export const DEFAULT_HTTP_ERROR_MESSAGE = '请求失败，请稍后重试';
 export const DEFAULT_UNAUTHORIZED_MESSAGE = '登录状态已失效，请重新登录';
+/** 5xx 兜底文案：服务端异常一律使用该文案，不透出后端原文。 */
+export const DEFAULT_SERVER_ERROR_MESSAGE = '服务异常，请稍后重试';
+/** 请求被主动取消时的兜底文案：仅供调用方识别，不会弹给用户。 */
+export const DEFAULT_CANCELED_MESSAGE = '请求已取消';
 
 const trimTrailingSlash = (value: string) => value.replace(/\/+$/, '');
 

@@ -3,18 +3,40 @@
 .checkbox {
   --checkbox-color: @primary;
   --checkbox-radius: 12px;
+  --checkbox-min-h: @form-height-md;
+  --checkbox-font-size: @form-font-md;
+  --checkbox-gap: 1rem;
+  --checkbox-box-size: 2rem;
+  --checkbox-icon-size: 1.4rem;
 
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 1rem;
-  min-height: 4.4rem;
+  gap: var(--checkbox-gap);
+  min-height: var(--checkbox-min-h);
   cursor: pointer;
   color: @text-main;
-  font-size: 1.4rem;
+  font-size: var(--checkbox-font-size);
   line-height: 1.5;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+
+  // 尺寸档位：行高 / 字号 / 方框 / 对勾同步缩放
+  &.sizeLarge {
+    --checkbox-min-h: @form-height-lg;
+    --checkbox-font-size: @form-font-lg;
+    --checkbox-gap: 1.2rem;
+    --checkbox-box-size: 2.2rem;
+    --checkbox-icon-size: 1.6rem;
+  }
+
+  &.sizeSmall {
+    --checkbox-min-h: @form-height-sm;
+    --checkbox-font-size: @form-font-sm;
+    --checkbox-gap: 0.8rem;
+    --checkbox-box-size: 1.8rem;
+    --checkbox-icon-size: 1.2rem;
+  }
 }
 
 .input {
@@ -30,8 +52,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
+  width: var(--checkbox-box-size);
+  height: var(--checkbox-box-size);
   flex-shrink: 0;
   border: 1.5px solid @border-color;
   border-radius: var(--checkbox-radius);
@@ -41,8 +63,8 @@
 }
 
 .icon {
-  width: 1.4rem;
-  height: 1.4rem;
+  width: var(--checkbox-icon-size);
+  height: var(--checkbox-icon-size);
   color: @bg-white;
   opacity: 0;
   transform: scale(0.6);

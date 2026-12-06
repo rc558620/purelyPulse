@@ -40,7 +40,7 @@ export { getCurrentTime } from './utils';
 // ─── DatePicker 主组件 ────────────────────────────────────────
 
 const DatePicker: React.FC<DatePickerProps> = (props) => {
-  const { className, popupPlacement = 'bottom' } = props;
+  const { className, popupPlacement = 'bottom', size } = props;
 
   const {
     isDatetimeMode,
@@ -63,7 +63,7 @@ const DatePicker: React.FC<DatePickerProps> = (props) => {
     <div ref={wrapperRef} className={className ? `${styles.wrapper} ${className}` : styles.wrapper}>
 
       {/* ── Trigger ── */}
-      <DatePickerTrigger {...triggerProps} />
+      <DatePickerTrigger {...triggerProps} size={size} />
 
       {/* ── 移动端：底部 BottomSheet（Portal） ── */}
       {/* Bug5 修复：仅在 visible 时渲染，避免空挂 DOM */}

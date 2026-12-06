@@ -3,6 +3,9 @@
 
 import React, { memo } from 'react';
 import { CalendarIcon, SmallCloseIcon } from '@components/form/_shared/icons';
+import { cx } from '@utils/utils';
+import { useFormSize } from '../context';
+import type { FormSize } from '../types';
 import styles from './DatePicker.module.less';
 
 export interface DatePickerTriggerProps {
@@ -28,6 +31,8 @@ export interface DatePickerTriggerProps {
   onClear: (e: React.MouseEvent) => void;
   /** 键盘事件（Enter 打开面板） */
   onKeyDown: (e: React.KeyboardEvent) => void;
+  /** 选择框尺寸，默认 medium（未传时继承 Form 的 size）。 */
+  size?: FormSize;
 }
 
 const DatePickerTrigger: React.FC<DatePickerTriggerProps> = memo(({
@@ -42,40 +47,52 @@ const DatePickerTrigger: React.FC<DatePickerTriggerProps> = memo(({
   onClick,
   onClear,
   onKeyDown,
-}) => (
-  <div
-    className={`${styles.trigger}${status === 'error' ? ` ${styles.triggerError}` : ''}${visible ? ` ${styles.triggerOpen}` : ''}${disabled ? ` ${styles.triggerDisabled}` : ''}`}
-    onClick={onClick}
-    role="button"
-    tabIndex={disabled ? -1 : 0}
-    onKeyDown={onKeyDown}
-    aria-label={displayText || placeholder}
-    aria-expanded={visible}
-    aria-haspopup="dialog"
-    aria-disabled={disabled || undefined}
-  >
-    {/* 前缀图标 */}
-    {prefix ? (
-      <div className={styles.triggerPrefix}>{prefix}</div>
-    ) : (
-      <CalendarIcon className={styles.calIcon} />
-    )}
+  size,
+}) => {
+  const resolvedSize = useFormSize(size);
 
-    {/* 文本 */}
-    <span className={displayText ? styles.triggerText : `${styles.triggerText} ${styles.triggerPlaceholder}`}>
-      {displayText || placeholder}
-    </span>
+  return (
+    <div
+      className={cx(
+        styles.trigger,
+        status === 'error' && styles.triggerError,
+        visible && styles.triggerOpen,
+        disabled && styles.triggerDisabled,
+        resolvedSize === 'large' && styles.sizeLarge,
+        resolvedSize === 'small' && styles.sizeSmall,
+      )}
+      onClick={onClick}
+      role="button"
+      tabIndex={disabled ? -1 : 0}
+      onKeyDown={onKeyDown}
+      aria-label={displayText || placeholder}
+      aria-expanded={visible}
+      aria-haspopup="dialog"
+      aria-disabled={disabled || undefined}
+    >
+      {/* 前缀图标 */}
+      {prefix ? (
+        <div className={styles.triggerPrefix}>{prefix}</div>
+      ) : (
+        <CalendarIcon className={styles.calIcon} />
+      )}
 
-    {/* 清除 / 占位 */}
-    {allowClear && hasValue ? (
-      <button type="button" className={styles.clearBtn} onClick={onClear} aria-label="清除日期">
-        <SmallCloseIcon />
-      </button>
-    ) : (
-      <span className={styles.arrowPlaceholder} aria-hidden="true" />
-    )}
-  </div>
-));
+      {/* 文本 */}
+      <span className={displayText ? styles.triggerText : `${styles.triggerText} ${styles.triggerPlaceholder}`}>
+        {displayText || placeholder}
+      </span>
+
+      {/* 清除 / 占位 */}
+      {allowClear && hasValue ? (
+        <button type="button" className={styles.clearBtn} onClick={onClear} aria-label="清除日期">
+          <SmallCloseIcon />
+        </button>
+      ) : (
+        <span className={styles.arrowPlaceholder} aria-hidden="true" />
+      )}
+    </div>
+  );
+});
 
 DatePickerTrigger.displayName = 'DatePickerTrigger';
 

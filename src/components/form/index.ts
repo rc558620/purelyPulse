@@ -14,3 +14,5 @@ export { Search } from './Search';
 export { SelectView } from './SelectView';
 export { default as DayPicker } from './DayPicker';
 export { CascaderView } from './CascaderView';
+export { default as DateRangePicker } from './DateRangePicker/DateRangePicker';
+export { default as CustomModeBtnRow } from './CustomModeBtnRow/CustomModeBtnRow';

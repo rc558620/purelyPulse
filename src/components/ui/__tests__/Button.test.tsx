@@ -10,10 +10,10 @@
  *  ─ variant 样式
  *    5.  默认 variant 为 primary（含 variant-primary class）
  *    6.  variant="secondary" 添加 secondary class
- *    7.  variant="ghost" 添加 ghost class
+ *    7.  variant="ghost" / "danger" / "link" 添加各自 class
  *  ─ size 样式
- *    8.  默认 size 为 lg（含 size-lg class）
- *    9.  size="md" 添加 size-md class
+ *    8.  默认 size 为 auto（sizeAuto class，跟随所在表单高度）
+ *    9.  size 支持 small / medium / large 三档，各自对应 class
  *  ─ block 样式
  *    10. block=true（默认）含 block class
  *    11. block=false 不含 block class
@@ -98,6 +98,16 @@ describe('Button – variant 样式', () => {
         expect(screen.getByRole('button').className).toMatch(/variant-ghost/);
     });
 
+    it('variant="danger" 添加对应 class', () => {
+        renderButton({ variant: 'danger' });
+        expect(screen.getByRole('button').className).toMatch(/variant-danger/);
+    });
+
+    it('variant="link" 添加对应 class', () => {
+        renderButton({ variant: 'link' });
+        expect(screen.getByRole('button').className).toMatch(/variant-link/);
+    });
+
     it('variant="primary" 时不含 secondary/ghost class', () => {
         renderButton({ variant: 'primary' });
         const cls = screen.getByRole('button').className;
@@ -108,19 +118,35 @@ describe('Button – variant 样式', () => {
 
 // ─── 3. size 样式 ─────────────────────────────────────────────────────────────
 describe('Button – size 样式', () => {
-    it('默认 size 为 lg（含 size-lg class）', () => {
+    it('默认 size 为 auto（含 sizeAuto class，跟随表单高度）', () => {
         renderButton();
-        expect(screen.getByRole('button').className).toMatch(/size-lg/);
+        const cls = screen.getByRole('button').className;
+        expect(cls).toMatch(/sizeAuto/);
+        expect(cls).not.toMatch(/size-medium/);
+        expect(cls).not.toMatch(/size-large/);
+        expect(cls).not.toMatch(/size-small/);
     });
 
-    it('size="md" 添加对应 class', () => {
-        renderButton({ size: 'md' });
-        expect(screen.getByRole('button').className).toMatch(/size-md/);
+    it('size="small" 添加对应 class', () => {
+        renderButton({ size: 'small' });
+        expect(screen.getByRole('button').className).toMatch(/size-small/);
     });
 
-    it('size="md" 时不含 size-lg class', () => {
-        renderButton({ size: 'md' });
-        expect(screen.getByRole('button').className).not.toMatch(/size-lg/);
+    it('size="medium" 添加对应 class', () => {
+        renderButton({ size: 'medium' });
+        expect(screen.getByRole('button').className).toMatch(/size-medium/);
+    });
+
+    it('size="large" 添加对应 class', () => {
+        renderButton({ size: 'large' });
+        expect(screen.getByRole('button').className).toMatch(/size-large/);
+    });
+
+    it('size="small" 时不含 size-medium / size-large class', () => {
+        renderButton({ size: 'small' });
+        const cls = screen.getByRole('button').className;
+        expect(cls).not.toMatch(/size-medium/);
+        expect(cls).not.toMatch(/size-large/);
     });
 });
 

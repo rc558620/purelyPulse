@@ -6,14 +6,6 @@
 @bp-tablet: 1024px;
 @bp-desktop: 1280px;
 
-// === 页面宽度令牌 ===
-// 页面容器按宽窄分档：移动端全宽，iPad / PC 收敛到固定最大宽度。
-// 需要跟容器对齐的固定定位元素（如 PageFab）直接引用这些变量，
-// 禁止在组件里写死 max-width 数字。
-@page-wide-mobile:  100%;   // 宽型页面 · 移动端（全宽）
-@page-wide-tablet:  120rem; // 宽型页面 · iPad
-@page-wide-desktop: 120rem; // 宽型页面 · PC（≥1280px）
-
 // Usage: .mobile({ ...styles... })
 .mobile(@rules) {
   @media (max-width: @bp-mobile) {
@@ -26,4 +18,67 @@
   @media (min-width: @bp-tablet) {
     @rules();
   }
+}
+
+// =============================================================================
+// Page Container Width Tiers
+// 页面内容容器宽度档位（三档统一管理，home 页面除外）
+// =============================================================================
+//
+// narrow  → 登录/注册/找回密码/新增门店/入口表单类（商品/分类/职位/部门）
+// std     → 设置类/会员类/账户类单列内容页
+// wide    → 列表管理类页面（员工/成本/采购/盘点/报表/收益）
+// article → 阅读类长文档页（隐私政策/用户协议），宽屏不再扩宽
+//
+// 使用方式（推荐）：在 .contentWrapper 内直接调用 mixin，一行搞定三档响应式
+//   .page-width-wide();
+//
+// 宽度档位速查：
+//              Mobile(<768px)  iPad(≥768px)  PC(≥1280px)
+//   narrow        100%（全宽）    48rem          48rem
+//   std           100%（全宽）    72rem         108rem
+//   wide          100%（全宽）    120rem        120rem
+//   article       100%（全宽）   68rem          68rem
+
+// ─── 各档位宽度变量 ────────────────────────────────────────────
+@page-narrow-mobile:   100%;    // 窄型页面 · 移动端（全宽）
+@page-narrow-tablet:   48rem;   // 窄型页面 · iPad
+@page-narrow-desktop:  48rem;   // 窄型页面 · PC（≥1280px）
+
+@page-std-mobile:      100%;    // 标准型页面 · 移动端（全宽）
+@page-std-tablet:      72rem;   // 标准型页面 · iPad
+@page-std-desktop:    108rem;   // 标准型页面 · PC（≥1280px）
+
+@page-wide-mobile:     100%;    // 宽型页面 · 移动端（全宽）
+@page-wide-tablet:    120rem;   // 宽型页面 · iPad
+@page-wide-desktop:   120rem;   // 宽型页面 · PC（≥1280px）
+
+@page-article-mobile:  100%;    // 阅读类文档页 · 移动端（全宽）
+@page-article:         68rem;   // 阅读类文档页 · iPad / PC 固定宽度
+
+// ─── 三档响应式宽度 Mixin ──────────────────────────────────────
+// 在 .contentWrapper { } 内调用，自动生成 mobile + iPad + PC 三档 max-width。
+// 将来调整宽度或新增断点只需改上方变量，所有页面自动生效。
+
+.page-width-narrow() {
+  max-width: @page-narrow-mobile;
+  @media (min-width: @bp-mobile)   { max-width: @page-narrow-tablet; }
+  @media (min-width: @bp-desktop)  { max-width: @page-narrow-desktop; }
+}
+
+.page-width-std() {
+  max-width: @page-std-mobile;
+  @media (min-width: @bp-mobile)   { max-width: @page-std-tablet; }
+  @media (min-width: @bp-desktop)  { max-width: @page-std-desktop; }
+}
+
+.page-width-wide() {
+  max-width: @page-wide-mobile;
+  @media (min-width: @bp-mobile)   { max-width: @page-wide-tablet; }
+  @media (min-width: @bp-desktop)  { max-width: @page-wide-desktop; }
+}
+
+.page-width-article() {
+  max-width: @page-article-mobile;
+  @media (min-width: @bp-mobile)   { max-width: @page-article; }
 }

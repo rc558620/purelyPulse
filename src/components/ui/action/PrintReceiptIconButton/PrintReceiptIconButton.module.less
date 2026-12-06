@@ -1,0 +1,65 @@
+@import (reference) '@styles/variables.less';
+
+// 打印按钮 Tooltip：强制气泡显示（默认仅在 hover+fine pointer 下 display:block,
+// 部分预览/模拟环境下 media query 不满足导致不显示,这里覆盖掉）
+.printTooltip {
+  display: block !important;
+  z-index: 1080;
+}
+
+// 圆形打印按钮（扫码点餐订单详情头部风格）
+.printBtn {
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 9999px;
+  border: none;
+  background-color: @bg-slate-100;
+  color: @text-sub;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+  flex-shrink: 0;
+
+  &:hover:not(:disabled) {
+    background-color: fade(@primary, 10%);
+    color: @primary;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+
+// 销售记录补打：绿色图标入口（与扫码点餐 Tooltip 同款气泡）
+.printBtnPrimary {
+  background-color: fade(@primary, 12%);
+  color: @primary;
+
+  &:hover:not(:disabled) {
+    background-color: fade(@primary, 20%);
+    color: @primary;
+  }
+}
+
+.spinner {
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid fade(@primary, 30%);
+  border-top-color: @primary;
+  border-radius: 50%;
+  animation: printReceiptSpin 0.7s linear infinite;
+}
+
+@keyframes printReceiptSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

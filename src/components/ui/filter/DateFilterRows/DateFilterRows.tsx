@@ -4,7 +4,7 @@
  * 导出两个子组件，供各业务筛选栏/周期栏使用：
  *
  * 1. `CustomDateBtnRow`  ——「选择年月日」+「日期范围」两个切换按钮并排
- * 2. `DateRangeRow`      ——「开始日期 DayPicker → 结束日期 DayPicker」双选择器行
+ * 2. `DateRangeRow`      ——「开始日期 DayPicker + 结束日期 DayPicker」双选择器行
  *
  * 设计目标：消除 CostFilterBar 与 PurchasePeriodBar 中完全重复的 JSX + 样式。
  */
@@ -142,7 +142,6 @@ export const DateRangeRow: React.FC<DateRangeRowProps> = React.memo(({
           popupPlacement={popupPlacement}
         />
       </div>
-      <div className={styles.dateRangeSep} aria-hidden="true">→</div>
       <div className={styles.dateRangeItem}>
         <DayPicker
           year={endYear}

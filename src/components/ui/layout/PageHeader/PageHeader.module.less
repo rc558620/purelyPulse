@@ -8,7 +8,8 @@
     align-items: center;
     justify-content: space-between;
     padding: 1.2rem 1.6rem;
-    background-color: transparent;
+    // 背景色走 CSS 变量：默认透明，页面可通过 --page-header-bg 覆盖为自己的颜色/渐变
+    background-color: var(--page-header-bg, transparent);
     border-bottom: none;
 
     @media (min-width: @bp-mobile) {
@@ -17,6 +18,9 @@
 }
 
 // ─── 吸顶（默认）────────────────────────────────────────────────────────────
+// 默认透明：直接透出页面自身背景，避免半透明实色底叠加在页面顶部渐变上形成横向色带。
+// 页面内容均在内部滚动、不会从 header 下方穿过，故透明不会造成内容穿透；
+// 如需实色 header，页面可通过 --page-header-bg 覆盖。
 .header {
     position: sticky;
     top: 0;

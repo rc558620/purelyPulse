@@ -1,0 +1,171 @@
+@import (reference) '@styles/variables.less';
+@import (reference) '@styles/mixins.less';
+
+// ─── 容器：三种形态共用同一套排版语言 ─────────────────────────────
+.root {
+  .flex-col();
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.block {
+  padding: 4rem 2rem;
+  min-height: 24rem;
+}
+
+.compact {
+  padding: 2rem 1.6rem;
+  gap: 0.6rem;
+}
+
+.inline {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1.2rem;
+  padding: 1rem 1.4rem;
+  text-align: left;
+  border-radius: @radius-lg;
+  background: fade(@danger, 6%);
+  border: 1px solid fade(@danger, 18%);
+  margin-bottom: 1.2rem;
+}
+
+// ─── 图标容器 ─────────────────────────────────────────────────────
+.iconWrap {
+  .flex-center();
+  flex-shrink: 0;
+  color: @danger;
+}
+
+.iconBlock {
+  width: 8rem;
+  height: 8rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, fade(@orange-500, 14%) 0%, fade(@danger, 6%) 100%);
+  border: 1px solid fade(@danger, 18%);
+  margin-bottom: 0.6rem;
+}
+
+.iconCompact {
+  width: 5.6rem;
+  height: 5.6rem;
+  border-radius: 9999px;
+  background: fade(@danger, 8%);
+  border: 1px solid fade(@danger, 16%);
+}
+
+.iconInline {
+  width: 3.2rem;
+  height: 3.2rem;
+}
+
+// ─── 文案 ─────────────────────────────────────────────────────────
+.title {
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: @text-main;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.desc {
+  font-size: 1.4rem;
+  color: @text-sub;
+  margin: 0;
+  line-height: 1.6;
+  max-width: 26rem;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+.inlineText {
+  min-width: 0;
+  flex: 1;
+}
+
+.inlineTitle {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: @text-main;
+  margin: 0;
+}
+
+.inlineDesc {
+  font-size: 1.2rem;
+  color: @text-sub;
+  margin: 0.2rem 0 0;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+// ─── 重试按钮：禁用态统一由 retrying 控制，避免重复点击 ────────────
+.retryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s, transform 0.15s, box-shadow 0.15s, opacity 0.2s;
+
+  &:hover:not(:disabled) { transform: translateY(-1px); }
+  &:active:not(:disabled) { transform: scale(0.97); }
+  &:focus-visible {
+    outline: 2px solid @primary;
+    outline-offset: 2px;
+  }
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.retryBtnBlock {
+  margin-top: 0.8rem;
+  padding: 1.1rem 2.4rem;
+  border-radius: @radius-lg;
+  background-color: @primary;
+  color: #fff;
+  font-size: 1.5rem;
+  box-shadow: 0 4px 12px fade(@primary, 30%);
+
+  &:hover:not(:disabled) {
+    background-color: darken(@primary, 6%);
+    box-shadow: 0 6px 16px fade(@primary, 40%);
+  }
+}
+
+.retryBtnCompact {
+  margin-top: 0.4rem;
+  padding: 0.9rem 2rem;
+  border-radius: @radius-lg;
+  background-color: @primary;
+  color: #fff;
+  font-size: 1.3rem;
+  box-shadow: 0 2px 8px fade(@primary, 26%);
+
+  &:hover:not(:disabled) { background-color: darken(@primary, 6%); }
+}
+
+.retryBtnInline {
+  margin-left: auto;
+  padding: 0.6rem 1.4rem;
+  border-radius: 9999px;
+  border: 1.5px solid fade(@primary, 45%);
+  background-color: transparent;
+  color: darken(@primary, 10%);
+  font-size: 1.2rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &:hover:not(:disabled) { background-color: fade(@primary, 12%); }
+}
+
+.retryIcon {
+  flex-shrink: 0;
+}

@@ -26,7 +26,7 @@ export const fetchPublicKey = async (): Promise<string> => {
     return cachedPublicKey
   }
 
-  const response = await http.get<PublicKeyResponse>('/pulse/auth/public-key')
+  const response = await http.get<PublicKeyResponse>('/auth/public-key')
   cachedPublicKey = response.publicKey
 
   return cachedPublicKey

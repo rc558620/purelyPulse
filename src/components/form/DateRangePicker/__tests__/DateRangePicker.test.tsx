@@ -3,7 +3,7 @@
  *
  * 覆盖范围：
  *  - 渲染两个 DayPicker（开始/结束日期各一个）
- *  - 渲染分隔符"→"
+ *  - 不渲染分隔符"→"（已移除）
  *  - 开始日期正确传入 year/month/day
  *  - 结束日期正确传入 year/month/day
  *  - onStartChange 回调正确触发
@@ -37,9 +37,9 @@ const DEFAULT_PROPS = {
 // ─── 1. 基本渲染 ─────────────────────────────────────────────────────────────
 
 describe('DateRangePicker – 基本渲染', () => {
-    it('渲染分隔符"→"', () => {
+    it('不渲染分隔符"→"', () => {
         render(<DateRangePicker {...DEFAULT_PROPS} />);
-        expect(screen.getByText('→')).toBeInTheDocument();
+        expect(screen.queryByText('→')).not.toBeInTheDocument();
     });
 });
 
@@ -209,7 +209,7 @@ describe('DateRangePicker – displayMode 透传（Bug4 fix）', () => {
                 displayMode="pc"
             />,
         );
-        expect(screen.getByText('→')).toBeInTheDocument();
+        expect(screen.queryByText('→')).not.toBeInTheDocument();
     });
 
     it('传入 displayMode="mobile" 时正常渲染', () => {
@@ -219,6 +219,6 @@ describe('DateRangePicker – displayMode 透传（Bug4 fix）', () => {
                 displayMode="mobile"
             />,
         );
-        expect(screen.getByText('→')).toBeInTheDocument();
+        expect(screen.queryByText('→')).not.toBeInTheDocument();
     });
 });

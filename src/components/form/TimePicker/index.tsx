@@ -14,6 +14,8 @@ import classNames from 'classnames';
 
 import useDeviceType  from '@components/form/_shared/useDeviceType';
 import usePickerPopup from '@components/form/_shared/usePickerPopup';
+import { useFormSize } from '../context';
+import type { FormSize } from '../types';
 import { ClockIcon, SmallCloseIcon } from '@components/form/_shared/icons';
 import TimePickerMobilePanel from './TimePickerMobilePanel';
 import TimePickerPcDropdown  from './TimePickerPcDropdown';
@@ -41,6 +43,8 @@ export interface TimePickerProps {
   /** trigger 额外类名（用于从外部覆盖高度、圆角等） */
   triggerClassName?: string;
   textClassName?: string;
+  /** 选择框尺寸，默认 medium（未传时继承 Form 的 size）。 */
+  size?: FormSize;
 }
 
 // ─── TimePicker 主组件 ────────────────────────────────────────
@@ -56,7 +60,9 @@ const TimePicker: React.FC<TimePickerProps> = ({
   className,
   triggerClassName,
   textClassName,
+  size,
 }) => {
+  const resolvedSize = useFormSize(size);
   // ── 设备类型（复用 _shared，displayMode prop 可强制覆盖） ──
   const isMobile = useDeviceType(displayMode);
 
@@ -96,6 +102,8 @@ const TimePicker: React.FC<TimePickerProps> = ({
           styles.trigger,
           status === 'error' && styles.triggerError,
           visible && styles.triggerOpen,
+          resolvedSize === 'large' && styles.sizeLarge,
+          resolvedSize === 'small' && styles.sizeSmall,
           triggerClassName,
         )}
         onClick={handleOpen}

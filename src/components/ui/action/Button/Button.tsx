@@ -4,13 +4,21 @@ import { cx } from '@utils/utils';
 import { IconSpinner } from '@components/ui/_shared/icons';
 import styles from './Button.module.less';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
-export type ButtonSize = 'md' | 'lg';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'link';
+export type ButtonSize = 'small' | 'medium' | 'large';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-    /** 按钮变体：primary 绿色主按钮 / secondary 边框次级按钮 / ghost 无背景文字按钮 */
+    /**
+     * 按钮变体：
+     * primary 绿色主按钮 / secondary 边框次级按钮 / ghost 无背景文字按钮 /
+     * danger 浅红底危险操作（删除、拒单、停用）/ link 主色文字链接（重置、查看）
+     */
     variant?: ButtonVariant;
-    /** 尺寸：md 标准 / lg 大号（默认 lg） */
+    /**
+     * 尺寸：small 36px / medium 44px / large 50px。
+     * 不传时自动跟随所在 `<Form size>`（通过 CSS 变量继承，与 Input / Select 等高），
+     * 表单外回落到 medium。显式传值时以传入档位为准。
+     */
     size?: ButtonSize;
     /** 是否占满父容器宽度（默认 true） */
     block?: boolean;
@@ -25,7 +33,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 /** 全站通用主按钮 */
 const Button = memo(function Button({
     variant = 'primary',
-    size = 'lg',
+    size,
     block = true,
     loading = false,
     children,
@@ -71,7 +79,7 @@ const Button = memo(function Button({
             className={cx(
                 styles.btn,
                 styles[`variant-${variant}`],
-                styles[`size-${size}`],
+                size ? styles[`size-${size}`] : styles.sizeAuto,
                 block && styles.block,
                 loading && styles.loading,
                 className,

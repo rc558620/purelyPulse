@@ -1,4 +1,5 @@
 @import (reference) '@styles/variables.less';
+@import (reference) '../_shared/size.less';
 
 // ─── 自定义日期模式双按钮行 ────────────────────────
 
@@ -9,18 +10,23 @@
 
 // 两个按钮平分全宽
 .customModeBtn {
+  // 日期筛选按钮行专用高度 4.2rem，与展开后的 DayPicker / DateRangePicker 触发器保持一致
+  --form-height: @form-height-date;
+  --form-font-size: @form-font-md;
+  --form-padding-x: @form-padding-x-md;
+
   flex: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  padding: 0 1rem;
-  height: 4rem;             // 40px 触控高度
+  padding: 0 var(--form-padding-x);
+  height: var(--form-height);
   border-radius: @radius-md;
   border: 1.5px solid fade(@primary, 40%);
   background-color: fade(@primary, 6%);
   color: darken(@primary, 10%);
-  font-size: 1.3rem;
+  font-size: var(--form-font-size);
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -38,6 +44,19 @@
     outline: 2px solid @primary;
     outline-offset: 2px;
   }
+
+  &.sizeLarge {
+    .formSizeLarge();
+  }
+
+  &.sizeSmall {
+    .formSizeSmall();
+  }
+}
+
+// 按钮内图标不参与收缩
+.customModeBtnIcon {
+  flex-shrink: 0;
 }
 
 // Bug3: 文字溢出省略

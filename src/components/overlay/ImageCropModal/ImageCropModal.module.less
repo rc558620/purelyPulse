@@ -70,7 +70,7 @@
 
 .modalTitle {
   font-size: 1.8rem;
-  font-weight: 700;
+  font-weight: 600;
   color: @text-main;
   margin: 0;
   white-space: nowrap;
@@ -193,57 +193,14 @@
 }
 
 // ─── 底部按钮 ─────────────────────────────────────────────────────────────────
+// 按钮本体视觉统一由 Button 组件接管，这里只负责三等分排版。
 .modalFooter {
   display: flex;
   gap: 1.2rem;
   padding: 2rem 2.4rem;
-}
 
-.cancelBtn,
-.originalBtn,
-.confirmBtn {
-  flex: 1;
-  padding: 1.2rem;
-  border-radius: @radius-lg;
-  font-size: 1.6rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-  border: none;
-  -webkit-tap-highlight-color: transparent;
-
-  &:active {
-    transform: scale(0.97);
-  }
-}
-
-.cancelBtn {
-  background-color: @bg-slate-100;
-  color: @text-sub;
-
-  &:hover {
-    background-color: @border-color;
-    color: @text-main;
-  }
-}
-
-.originalBtn {
-  background-color: #fff;
-  color: @primary;
-  border: 1px solid @primary;
-
-  &:hover {
-    background-color: fade(@primary, 8%);
-  }
-}
-
-.confirmBtn {
-  background-color: @primary;
-  color: #fff;
-  box-shadow: 0 4px 12px fade(@primary, 30%);
-
-  &:hover {
-    background-color: darken(@primary, 5%);
-    box-shadow: 0 6px 16px fade(@primary, 40%);
+  // 子按钮等分剩余宽度（特异性高于 Button 的 flex-shrink: 0 / width: 100%）
+  > button {
+    flex: 1;
   }
 }

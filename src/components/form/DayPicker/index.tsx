@@ -9,12 +9,14 @@
 //   useDayPickerState.ts     ← 面板内选中状态（selYear / selMonth / selDay / 确定 / 今天）
 //   DayPickerMobilePanel     ← 移动端底部 BottomSheet
 //   DayPickerPcDropdown      ← PC 端下拉面板
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import classNames from 'classnames';
 
 import useDeviceType  from '@components/form/_shared/useDeviceType';
 import usePickerPopup from '@components/form/_shared/usePickerPopup';
+import { useFormSize } from '../context';
+import type { FormSize } from '../types';
 import { CalendarIcon, CloseIcon } from '@components/form/_shared/icons';
 import { pad2 }       from '@components/form/_shared/pickerUtils';
 import DayPickerMobilePanel from './DayPickerMobilePanel';
@@ -42,6 +44,8 @@ export interface DayPickerProps {
   className?: string;
   /** PC 端弹出位置：'top' | 'bottom'，默认 'bottom' */
   popupPlacement?: 'top' | 'bottom';
+  /** 选择框尺寸，默认 medium（未传时继承 Form 的 size）。 */
+  size?: FormSize;
 }
 
 // ─── DayPicker 主组件 ─────────────────────────────────────────
@@ -57,7 +61,9 @@ const DayPicker: React.FC<DayPickerProps> = ({
   futureYears,
   className,
   popupPlacement = 'bottom',
+  size,
 }) => {
+  const resolvedSize = useFormSize(size);
   // ── 设备类型（复用 _shared，displayMode prop 可强制覆盖） ──
   const isMobile = useDeviceType(displayMode);
 
@@ -92,6 +98,14 @@ const DayPicker: React.FC<DayPickerProps> = ({
     });
   }, [isMobile, visible, isClosing, popupPlacement]);
 
+  // 坐标只有运行时才知道，写入 CSS 变量交给 module.less 消费，避免在 JSX 里写 inline style
+  useLayoutEffect(() => {
+    const el = portalRef.current;
+    if (!el || !dropdownPos) return;
+    el.style.setProperty('--day-picker-portal-top', `${dropdownPos.top}px`);
+    el.style.setProperty('--day-picker-portal-left', `${dropdownPos.left}px`);
+  }, [dropdownPos, visible]);
+
   const displayText = `${year}/${pad2(month)}/${pad2(day)}`;
 
   const handleClearClick = useCallback((e: React.MouseEvent) => {
@@ -106,7 +120,12 @@ const DayPicker: React.FC<DayPickerProps> = ({
 
       {/* ── Trigger ── */}
       <div
-        className={classNames(styles.trigger, visible && styles.triggerOpen)}
+        className={classNames(
+          styles.trigger,
+          visible && styles.triggerOpen,
+          resolvedSize === 'large' && styles.sizeLarge,
+          resolvedSize === 'small' && styles.sizeSmall,
+        )}
         onClick={handleOpen}
         role="button"
         tabIndex={0}
@@ -152,7 +171,6 @@ const DayPicker: React.FC<DayPickerProps> = ({
         <div
           ref={portalRef}
           className={styles.dropdownPortal}
-          style={{ top: dropdownPos?.top ?? 0, left: dropdownPos?.left ?? 0 }}
         >
           <DayPickerPcDropdown
             year={year}

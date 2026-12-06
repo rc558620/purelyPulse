@@ -10,6 +10,8 @@ import classNames from 'classnames';
 
 import useDeviceType  from '@components/form/_shared/useDeviceType';
 import usePickerPopup from '@components/form/_shared/usePickerPopup';
+import { useFormSize } from '../context';
+import type { FormSize } from '../types';
 import { CalendarIcon, CloseIcon } from '@components/form/_shared/icons';
 import { pad2 }       from '@components/form/_shared/pickerUtils';
 
@@ -33,6 +35,8 @@ export interface MonthPickerProps {
   /** 是否禁用交互 */
   disabled?: boolean;
   className?: string;
+  /** 选择框尺寸，默认 medium（未传时继承 Form 的 size）。 */
+  size?: FormSize;
 }
 
 // ─── 组件 ─────────────────────────────────────────────────────────────────────
@@ -47,7 +51,9 @@ const MonthPicker: React.FC<MonthPickerProps> = ({
   futureYears,
   disabled = false,
   className,
+  size,
 }) => {
+  const resolvedSize = useFormSize(size);
   const isMobile = useDeviceType(displayMode);
 
   const {
@@ -86,6 +92,8 @@ const MonthPicker: React.FC<MonthPickerProps> = ({
           styles.trigger,
           visible && styles.triggerOpen,
           disabled && styles.triggerDisabled,
+          resolvedSize === 'large' && styles.sizeLarge,
+          resolvedSize === 'small' && styles.sizeSmall,
         )}
         onClick={handleTriggerClick}
         role="button"

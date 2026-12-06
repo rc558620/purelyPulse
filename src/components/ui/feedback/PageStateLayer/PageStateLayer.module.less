@@ -1,0 +1,28 @@
+@import (reference) '@styles/mixins.less';
+
+// ─── 整页状态层：脱离文档流覆盖页面容器，让状态块落在可视中心 ───
+// 只挂在 header 下方的内容流里会贴着顶部，视觉上明显偏上。
+.stateLayer {
+  position: absolute;
+  inset: 0;
+  // 高于内容区（20），低于 PageHeader（30），不会盖住顶部导航
+  z-index: 25;
+  .flex-col();
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.6rem;
+  // 仅视觉占位，不吞掉导航 / 筛选区的点击
+  pointer-events: none;
+}
+
+.layerContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+}
+
+// 失败态需要保留重试按钮的点击能力
+.layerContentInteractive {
+  pointer-events: auto;
+}

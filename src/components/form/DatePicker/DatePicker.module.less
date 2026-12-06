@@ -1,5 +1,6 @@
 @import (reference) '@styles/variables.less';
 @import (reference) '@styles/mixins.less';
+@import (reference) '../_shared/size.less';
 
 // ─── 断点 ──────────────────────────────────────────────────
 @bp-mobile: 768px;
@@ -12,17 +13,21 @@
 
 // ─── Trigger 触发区域 ──────────────────────────────────────
 .trigger {
+  --form-height: @form-height-md;
+  --form-font-size: @form-font-md;
+  --form-padding-x: @form-padding-x-md;
+
   display: flex;
   align-items: center;
   gap: 0.8rem;
   width: 100%;
-  height: 5rem;
-  padding: 0 1.6rem;
+  height: var(--form-height);
+  padding: 0 var(--form-padding-x);
   border-radius: @radius-lg;
   border: 1px solid @border-color;
   background-color: @bg-white;
   color: @text-main;
-  font-size: 1.6rem;
+  font-size: var(--form-font-size);
   font-family: 'Inter', 'Noto Sans SC', sans-serif;
   cursor: pointer;
   user-select: none;
@@ -39,6 +44,14 @@
     border-color: @primary;
     box-shadow: 0 0 0 1px @primary;
     background-color: @bg-white;
+  }
+
+  &.sizeLarge {
+    .formSizeLarge();
+  }
+
+  &.sizeSmall {
+    .formSizeSmall();
   }
 }
 
@@ -91,7 +104,7 @@
 
 .triggerText {
   flex: 1;
-  font-size: 1.6rem;
+  font-size: var(--form-font-size);
   color: @text-main;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
@@ -99,7 +112,7 @@
 
 .triggerPlaceholder {
   color: @text-slate-400;
-  font-size: 1.6rem;
+  font-size: var(--form-font-size);
 }
 
 .clearBtn {
@@ -200,7 +213,7 @@
 
 .sheetTitle {
   font-size: 1.6rem;
-  font-weight: 700;
+  font-weight: 600;
   color: @text-main;
 }
 
@@ -307,7 +320,7 @@
   justify-content: center;
   gap: 0.2rem;
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 600;
   color: @text-main;
   background: transparent;
   border: none;
@@ -380,7 +393,7 @@
 
 .calDayToday {
   color: @primary;
-  font-weight: 700;
+  font-weight: 600;
   background-color: fade(@primary, 8%);
   border: 1.5px solid fade(@primary, 30%);
 }
@@ -388,7 +401,7 @@
 .calDaySelected {
   background-color: @primary !important;
   color: #fff !important;
-  font-weight: 700;
+  font-weight: 600;
   box-shadow: 0 3px 10px fade(@primary, 40%);
   border: none !important;
 
@@ -441,7 +454,7 @@
 
 .monthCellToday {
   color: @primary;
-  font-weight: 700;
+  font-weight: 600;
   border-color: fade(@primary, 40%);
   background-color: fade(@primary, 6%);
 }
@@ -449,7 +462,7 @@
 .monthCellSelected {
   background-color: @primary !important;
   color: #fff !important;
-  font-weight: 700;
+  font-weight: 600;
   border-color: @primary !important;
   box-shadow: 0 3px 10px fade(@primary, 35%);
 
@@ -742,7 +755,7 @@
 
 .scrollColItemSelected {
   color: @text-main !important;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1.6rem;
 }
 
@@ -841,7 +854,7 @@
   flex: 1;
   text-align: center;
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 600;
   color: @text-main;
 }
 
@@ -890,7 +903,7 @@
 .ymYearItemActive {
   background-color: @primary !important;
   color: #fff !important;
-  font-weight: 700;
+  font-weight: 600;
   border-radius: @radius-md;
 }
 
@@ -927,6 +940,6 @@
   background-color: @primary !important;
   border-color: @primary !important;
   color: #fff !important;
-  font-weight: 700;
+  font-weight: 600;
   box-shadow: 0 2px 8px fade(@primary, 35%);
 }

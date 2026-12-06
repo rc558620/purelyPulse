@@ -1,13 +1,17 @@
 import { memo, forwardRef } from 'react';
 import type { InputHTMLAttributes, TextareaHTMLAttributes, ReactNode } from 'react';
 import { cx } from '@utils/utils';
+import { useFormSize } from '../context';
+import type { FormSize } from '../types';
 import styles from './Input.module.less';
 
-export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'prefix'> & {
+export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'prefix' | 'size'> & {
     prefix?: ReactNode;
     suffix?: ReactNode;
     status?: 'error' | 'warning';
     wrapperClassName?: string;
+    /** 控件尺寸，默认 medium（未传时继承 Form 的 size）。 */
+    size?: FormSize;
 };
 
 // ─── Textarea ──────────────────────────────────────────────────
@@ -15,27 +19,35 @@ export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'prefix'> &
 export type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   status?: 'error' | 'warning';
   wrapperClassName?: string;
+  /** 控件尺寸，默认 medium（仅影响字号、内边距与最小高度）。 */
+  size?: FormSize;
 };
 
 export const Textarea = memo(forwardRef<HTMLTextAreaElement, TextareaProps>(({
   status,
   className,
   wrapperClassName,
+  size,
   ...rest
-}, ref) => (
-  <div className={cx(
-    styles.textareaWrapper,
-    wrapperClassName,
-    status === 'error' && styles.statusError,
-    status === 'warning' && styles.statusWarning,
-  )}>
-    <textarea
-      ref={ref}
-      className={cx(styles.textareaControl, className)}
-      {...rest}
-    />
-  </div>
-)));
+}, ref) => {
+  const resolvedSize = useFormSize(size);
+  return (
+    <div className={cx(
+      styles.textareaWrapper,
+      resolvedSize === 'large' && styles.sizeLarge,
+      resolvedSize === 'small' && styles.sizeSmall,
+      wrapperClassName,
+      status === 'error' && styles.statusError,
+      status === 'warning' && styles.statusWarning,
+    )}>
+      <textarea
+        ref={ref}
+        className={cx(styles.textareaControl, className)}
+        {...rest}
+      />
+    </div>
+  );
+}));
 
 Textarea.displayName = 'Textarea';
 
@@ -47,8 +59,10 @@ export const Input = memo(forwardRef<HTMLInputElement, InputProps>(({
     status,
     className,
     wrapperClassName,
+    size,
     ...rest
 }, ref) => {
+    const resolvedSize = useFormSize(size);
     // 从 rest 中提取需要转换的属性，避免 {...rest} 覆盖
     const { type = 'text', autoComplete, inputMode, ...restWithoutOverrides } = rest;
     // type="number" 改为 type="text" + inputMode：避免滚轮意外改值，同时页面正常滚动
@@ -64,6 +78,8 @@ export const Input = memo(forwardRef<HTMLInputElement, InputProps>(({
     return (
         <div className={cx(
             styles.inputWrapper,
+            resolvedSize === 'large' && styles.sizeLarge,
+            resolvedSize === 'small' && styles.sizeSmall,
             wrapperClassName,
             status === 'error' && styles.statusError,
             status === 'warning' && styles.statusWarning,

@@ -23,7 +23,7 @@
  *    18. disabled=true 时按钮 aria-disabled="true"
  *
  * ─ DateRangeRow
- *    19. 渲染分隔符"→"
+ *    19. 不渲染分隔符"→"（已移除）
  *    20. 渲染两个 DayPicker（mock）
  *    21. 开始 DayPicker 收到正确的 year/month/day
  *    22. 结束 DayPicker 收到正确的 year/month/day
@@ -240,9 +240,9 @@ function renderDateRangeRow(
 }
 
 describe('DateRangeRow – 基本渲染', () => {
-    it('渲染分隔符"→"', () => {
+    it('不渲染分隔符"→"', () => {
         renderDateRangeRow();
-        expect(screen.getByText('→')).toBeInTheDocument();
+        expect(screen.queryByText('→')).not.toBeInTheDocument();
     });
 
     it('渲染两个 DayPicker（mock-day-picker）', () => {

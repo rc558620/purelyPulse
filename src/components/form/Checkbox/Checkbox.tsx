@@ -2,6 +2,8 @@ import React, { memo, useEffect, useId, useMemo, useRef } from 'react';
 import { cx } from '@utils/utils';
 import styles from './Checkbox.module.less';
 import { CheckboxCheckIcon } from '@components/form/_shared/icons';
+import { useFormSize } from '../context';
+import type { FormSize } from '../types';
 
 const radiusMap = {
     sm: '8px',
@@ -28,6 +30,8 @@ export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
     status?: 'error' | undefined;
     /** 方框额外类名。 */
     boxClassName?: string;
+    /** 控件尺寸，默认 medium（未传时继承 Form 的 size）。 */
+    size?: FormSize;
 }
 
 // Bug6 修复：使用类型收窄代替 as 断言
@@ -58,8 +62,10 @@ const CheckboxInner: React.FC<CheckboxProps> = ({
     className,
     boxClassName,
     style,
+    size,
     ...rest
 }) => {
+    const resolvedSize = useFormSize(size);
     const autoId = useId();
     const inputId = id ?? `checkbox-${autoId}`;
     const inputRef = useRef<HTMLInputElement>(null);
@@ -104,10 +110,11 @@ const CheckboxInner: React.FC<CheckboxProps> = ({
     }, [borderRadius, color, style]);
 
     // Bug4 修复：非受控模式不传 checked 属性，避免 React 将 checkbox 视为受控组件
-    const inputProps: Omit<React.InputHTMLAttributes<HTMLInputElement>, 'ref'> & { ref?: React.Ref<HTMLInputElement> } = {
+    // ref 单独传给 input，不放进 props 对象：render 期给含 ref 的对象赋属性会被
+    // react-hooks/refs 判定为“render 期间更新 ref”，且这类对象突变本身不利于编译器静态分析
+    const inputProps: React.InputHTMLAttributes<HTMLInputElement> = {
         ...rest,
         id: inputId,
-        ref: inputRef,
         type: 'checkbox',
         disabled,
         className: styles.input,
@@ -127,11 +134,13 @@ const CheckboxInner: React.FC<CheckboxProps> = ({
                 disabled && styles.checkboxDisabled,
                 status === 'error' && styles.checkboxError,
                 isIndeterminate && styles.checkboxIndeterminate,
+                resolvedSize === 'large' && styles.sizeLarge,
+                resolvedSize === 'small' && styles.sizeSmall,
                 className,
             )}
             style={cssVars}
         >
-            <input {...inputProps} />
+            <input {...inputProps} ref={inputRef} />
             <span className={cx(styles.box, boxClassName)} aria-hidden="true">
                 {/* Bug7 修复：半选态不渲染对勾图标，由 CSS ::after 伪元素显示横线 */}
                 {!isIndeterminate && <CheckboxCheckIcon className={styles.icon} />}

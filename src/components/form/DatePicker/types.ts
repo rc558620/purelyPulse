@@ -2,6 +2,7 @@
 // 从 index.tsx 抽离，供 DatePicker 主组件与各子组件共用
 
 import type { ReactNode } from 'react';
+import type { FormSize } from '../types';
 
 export interface DatePickerProps {
   /**
@@ -33,6 +34,8 @@ export interface DatePickerProps {
   status?: 'error';
   /** 额外类名 */
   className?: string;
+  /** 选择框尺寸，默认 medium（未传时继承 Form 的 size）。 */
+  size?: FormSize;
   /** 前缀图标（替换默认日历图标） */
   prefix?: ReactNode;
   /** 隐藏底部「今天」快捷按钮，默认 false */

@@ -85,21 +85,40 @@
   // PullRefreshLoadMore 需要在 touchmove 里通过 preventDefault 接管下拉手势；
   // 一旦显式声明 pan-y，浏览器会在手势开始阶段优先走原生竖向滚动，
   // 首次进入时尤其容易表现成“很沉、拉不动”。
-  scrollbar-width: thin;
-  scrollbar-color: fade(@primary, 28%) transparent;
+  // 原生滚动条会占用布局宽度：内容一旦溢出，可用宽度被吃掉 6~15px，
+  // 卡片整体变窄、右边缘跳动。这里隐藏原生滚动条（不占位），
+  // 滚动位置改由 .scrollbarRail / .scrollbarThumb 的覆盖式滚动条呈现。
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 
   &::-webkit-scrollbar {
-    width: 6px;
+    width: 0;
+    height: 0;
+    display: none;
   }
+}
 
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
+// ─── 覆盖式滚动条：视觉可见但不占布局宽度 ──────────────────────
+.scrollbarRail {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 6px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
 
-  &::-webkit-scrollbar-thumb {
-    border-radius: 9999px;
-    background: fade(@primary, 26%);
-  }
+.scrollbarThumb {
+  width: 100%;
+  height: 0;
+  border-radius: 9999px;
+  background: fade(@primary, 26%);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
 }
 
 .scrollAreaDragging {
@@ -123,8 +142,7 @@
 }
 
 .footerButton,
-.retryRefreshBtn,
-.backToTopBtn {
+.retryRefreshBtn {
   border: none;
   border-radius: @radius-full;
   cursor: pointer;
@@ -174,25 +192,38 @@
   color: @orange-600;
   box-shadow: 0 8px 16px fade(@orange-500, 14%);
   font-size: 1.2rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
+// 4.4rem 触达盒、圆形与居中布局由全局 IconButton 提供（custom 变体），
+// 这里只保留定位与自绘渐变外观，避免与组件内变体样式重复。
 .backToTopBtn {
   position: absolute;
   right: 2.2rem;
   bottom: 5rem;
   z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 4.4rem;
-  height: 4.4rem;
   padding: 0;
+  border: none;
   background: linear-gradient(135deg, darken(@primary, 6%), @primary);
   color: #fff;
   box-shadow:
     0 10px 24px fade(@primary, 28%),
     0 3px 10px fade(@primary, 18%);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.62;
+    transform: none;
+  }
 
   @media (min-width: @bp-mobile) {
     right: 4rem;
