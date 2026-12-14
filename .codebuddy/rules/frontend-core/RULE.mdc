@@ -13,3 +13,13 @@ enabled: true
 
 - 项目身份与业务视角见项目根 `CODEBUDDY.md`。
 - 未读取共享正文前，禁止开始编码。
+
+## 跨端契约（不要在每次任务读后端规范全文）
+
+- 前端任务**不加载** `/Users/f0rest/Documents/AgentMode/f0rest_backend_conventions.md` 全文。
+- 仅当任务对接 `purelyprofit-server` 接口，涉及字段 / DTO / 返回结构 / 错误码 / 金额与时间戳口径时，按需读后端规范的契约三节：
+  - 第四节 Controller 规范（返回结构、鉴权入口）
+  - 第五节 DTO / Validation / Swagger 规范（字段契约）
+  - 第十二节 异常处理规范（错误码分类）
+- 需要修改后端字段 / DTO / 返回结构时，按 `mode-api.md` 阻断规则先征得用户确认，禁止单方面改后端。
+- 双端验收（`page-check`）任务除外：两侧规范都读，以 `/Users/f0rest/Documents/AgentMode/backend-modes/mode-page-check.md` 为准。
