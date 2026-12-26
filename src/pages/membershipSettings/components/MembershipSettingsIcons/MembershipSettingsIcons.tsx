@@ -82,7 +82,7 @@ export const IconMembershipYearly = (props: SvgProps): React.JSX.Element => (
   </svg>
 );
 
-/** 永久会员：皇冠图标 */
+/** AGES会员：皇冠图标 */
 export const IconMembershipLifetime = (props: SvgProps): React.JSX.Element => (
   <svg
     aria-hidden="true"

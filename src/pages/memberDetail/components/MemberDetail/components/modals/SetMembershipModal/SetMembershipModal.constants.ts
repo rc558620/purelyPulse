@@ -55,8 +55,8 @@ export const BASE_DURATION_OPTIONS: DurationOption[] = [
   },
   {
     value: 'lifetime',
-    label: '永久会员',
-    shortLabel: '永久',
+    label: 'AGES会员',
+    shortLabel: 'AGES',
     desc: '',
     quotaText: '300 位新客',
     quotaPerPeriod: 300,
@@ -90,7 +90,7 @@ export const MEMBERSHIP_LEVEL_LABELS: Record<MemberLevel, string> = {
   monthly: '月度会员',
   quarterly: '季度会员',
   annual: '年度会员',
-  lifetime: '永久会员',
+  lifetime: 'AGES会员',
 };
 
 /** 子账号数量上限，与后端 DTO 的 @Max(10) 保持一致 */

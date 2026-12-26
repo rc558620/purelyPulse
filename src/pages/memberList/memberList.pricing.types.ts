@@ -11,7 +11,7 @@ export type LockedPriceSource = 'purchase' | 'admin';
  * 续费定价公式为 `max(当前配置价, 议定价) + 子账号加价`：
  * - 议定价由「调整续费价格」弹窗议定，与配置价**取高者**：低于配置价不生效，
  *   配置价涨过它之后也会自动跟着涨
- * - 子账号加价是标准总价的组成部分，只对年 / 永久档位生效
+ * - 子账号加价是标准总价的组成部分，只对年 / AGES会员档位生效
  * - 成交总额（price）仅用于记账回显，**不参与续费定价**
  *
  * 这里展示运营「当前是什么价、子账号加价补录了没有」，配合重置与补录入口使用。
@@ -19,7 +19,7 @@ export type LockedPriceSource = 'purchase' | 'admin';
 export interface MemberLockedPrice {
   /** 套餐档位标识（后端 Prisma 档位：monthly / quarterly / yearly / lifetime）。 */
   planId: string;
-  /** 档位展示名（永久档位统一展示为 AGES会员）。 */
+  /** 档位展示名（统一口径：lifetime 档展示为「AGES会员」，历史旧称「永久会员」仅作兼容）。 */
   planName: string;
   /** 成交总额展示值（元，后端已格式化），仅记账参考。 */
   priceDisplay: string;
@@ -88,7 +88,7 @@ export interface MemberRenewalPrice {
   /**
    * 是否允许编辑。
    *
-   * 含子账号权益的门店，门店端只展示年 / 永久档位，月 / 季改价不会生效，
+   * 含子账号权益的门店，门店端只展示年 / AGES会员档位，月 / 季改价不会生效，
    * 因此为 false。
    */
   editable: boolean;

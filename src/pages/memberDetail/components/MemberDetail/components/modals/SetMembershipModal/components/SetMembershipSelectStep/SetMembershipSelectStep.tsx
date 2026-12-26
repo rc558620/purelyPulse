@@ -1,5 +1,5 @@
 import React from 'react';
-import { cx } from '@utils/utils';
+import { cx, safeNum } from '@utils/utils';
 import {
   IconArrowRight,
   IconCheck,
@@ -133,7 +133,7 @@ const SetMembershipSelectStep: React.FC<SetMembershipSelectStepProps> = ({
               aria-pressed={isActive}
             >
               {isActive ? (
-                <span className={styles.durationCheck} style={{ background: option.color }} aria-hidden="true">
+                <span className={styles.durationCheck} style={({ background: option.color })} aria-hidden="true">
                   <IconCheck width={9} height={9} stroke="#fff" strokeWidth={3.5} />
                 </span>
               ) : null}
@@ -185,7 +185,7 @@ const SetMembershipSelectStep: React.FC<SetMembershipSelectStepProps> = ({
         ) : null}
         <div className={styles.addedDaysHint}>
           {isLifetime ? '本次写入' : '本次追加'}
-          <strong style={{ color: selectedOption.color }}> {addedDays} </strong>
+          <strong style={({ color: selectedOption.color })}> {safeNum(addedDays)} </strong>
           天
         </div>
       </div>
@@ -194,13 +194,13 @@ const SetMembershipSelectStep: React.FC<SetMembershipSelectStepProps> = ({
     {isLifetime ? (
       <div
         className={styles.lifetimeNotice}
-        style={{ borderColor: `${selectedOption.color}40`, background: `${selectedOption.color}0a` }}
+        style={({ borderColor: `${selectedOption.color}40`, background: `${selectedOption.color}0a` })}
       >
-        <div className={styles.lifetimeNoticeIcon} style={{ color: selectedOption.color }} aria-hidden="true">
+        <div className={styles.lifetimeNoticeIcon} style={({ color: selectedOption.color })} aria-hidden="true">
           <IconInfoCircle width={15} height={15} strokeWidth={2.2} />
         </div>
         <p className={styles.lifetimeNoticeText}>
-          设置为永久会员后将按<strong>{lifetimeMembershipDays} 天有效期</strong>写入，并在详情页展示真实到期时间。
+          设置为AGES会员后将按<strong>{lifetimeMembershipDays} 天有效期</strong>写入，并在详情页展示真实到期时间。
         </p>
       </div>
     ) : null}
@@ -208,9 +208,9 @@ const SetMembershipSelectStep: React.FC<SetMembershipSelectStepProps> = ({
     {isFree ? (
       <div
         className={styles.freeNotice}
-        style={{ borderColor: `${selectedOption.color}40`, background: `${selectedOption.color}0a` }}
+        style={({ borderColor: `${selectedOption.color}40`, background: `${selectedOption.color}0a` })}
       >
-        <div className={styles.freeNoticeIcon} style={{ color: selectedOption.color }} aria-hidden="true">
+        <div className={styles.freeNoticeIcon} style={({ color: selectedOption.color })} aria-hidden="true">
           <IconInfoCircle width={15} height={15} strokeWidth={2.2} />
         </div>
         <p className={styles.freeNoticeText}>
@@ -222,17 +222,17 @@ const SetMembershipSelectStep: React.FC<SetMembershipSelectStepProps> = ({
     {!isFree ? (
       <div
         className={styles.previewCard}
-        style={{ borderColor: `${selectedOption.color}33`, background: `${selectedOption.color}08` }}
+        style={({ borderColor: `${selectedOption.color}33`, background: `${selectedOption.color}08` })}
       >
         <div className={styles.previewRow}>
           <span className={styles.previewLabel}>操作后等级</span>
           <span
             className={styles.previewLevelBadge}
-            style={{
+            style={({
               background: `${selectedOption.color}20`,
               color: selectedOption.color,
               borderColor: `${selectedOption.color}40`,
-            }}
+            })}
           >
             {selectedOption.label}
           </span>
@@ -248,7 +248,7 @@ const SetMembershipSelectStep: React.FC<SetMembershipSelectStepProps> = ({
                   <IconArrowRight width={12} height={12} stroke="#94a3b8" />
                 </>
               ) : null}
-              <span className={styles.previewExpiryNew} style={{ color: selectedOption.color }}>
+              <span className={styles.previewExpiryNew} style={({ color: selectedOption.color })}>
                 {formatMembershipExpiry(newExpiry)}
               </span>
               <span className={styles.previewExpiryDaysLeft}>
@@ -259,8 +259,8 @@ const SetMembershipSelectStep: React.FC<SetMembershipSelectStepProps> = ({
         </div>
         <div className={styles.previewRow}>
           <span className={styles.previewLabel}>{isLifetime ? '有效期天数' : '追加天数'}</span>
-          <span className={styles.previewAddedDays} style={{ color: selectedOption.color }}>
-            +{addedDays} 天
+          <span className={styles.previewAddedDays} style={({ color: selectedOption.color })}>
+            +{safeNum(addedDays)} 天
           </span>
         </div>
       </div>
@@ -270,8 +270,8 @@ const SetMembershipSelectStep: React.FC<SetMembershipSelectStepProps> = ({
       <div className={styles.downgradeWarning}>
         <IconWarningTriangle width={14} height={14} strokeWidth={2.2} />
         {isFree
-          ? '当前为永久会员，本操作将切换为免费会员，订阅权益将立即停止'
-          : `当前为永久会员，本操作将切换为${selectedOption.label}，到期后需续期`}
+          ? '当前为AGES会员，本操作将切换为免费会员，订阅权益将立即停止'
+          : `当前为AGES会员，本操作将切换为${selectedOption.label}，到期后需续期`}
       </div>
     ) : null}
 

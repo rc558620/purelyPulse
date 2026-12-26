@@ -13,7 +13,7 @@ export const useMemberDetailMemberSummary = ({
   memberLevel,
   memberExpiry,
 }: MemberDetailMemberSummarySource): MemberDetailMemberSummary => {
-  // 到期时间只信后端权威值：永久会员只是名称叫「永久」，实际是配置的 730 天，
+  // 到期时间只信后端权威值：AGES会员（历史称永久会员）实际是配置的 730 天，
   // 历史 AGES 也会由后端按 startsAt + 730 天推导；缺失时按普通会员一样不展示到期文案
   const membershipExpiry = memberExpiry;
 

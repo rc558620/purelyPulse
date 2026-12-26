@@ -31,7 +31,7 @@ export const MEMBERSHIP_TIER_CONFIGS: MembershipTierConfig[] = [
   },
   {
     id: 'lifetime',
-    label: '永久会员',
+    label: 'AGES会员',
     sublabel: '一次性购买',
     icon: IconMembershipLifetime,
     tone: 'rose',

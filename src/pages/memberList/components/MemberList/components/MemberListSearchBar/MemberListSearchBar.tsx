@@ -30,7 +30,7 @@ const STATUS_OPTIONS: { label: string; value: MemberFilterStatus }[] = [
 
 const LEVEL_OPTIONS: { label: string; value: MemberFilterLevel }[] = [
   { value: 'all', label: '全部等级' },
-  { value: 'lifetime', label: '永久' },
+  { value: 'lifetime', label: 'AGES' },
   { value: 'annual', label: '年卡' },
   { value: 'quarterly', label: '季卡' },
   { value: 'monthly', label: '月卡' },

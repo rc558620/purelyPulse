@@ -1,4 +1,5 @@
 import React from 'react';
+import { safeNum } from '@utils/utils';
 import Checkbox from '@components/form/Checkbox/Checkbox';
 import { Input } from '@components/form/Input/Input';
 import { IconCircleChevronUp, IconWarningTriangle } from '@pages/memberDetail/components/MemberDetailIcons/MemberDetailIcons';
@@ -16,7 +17,7 @@ interface SetMembershipConfirmStepProps {
   multiplier: number;
   addedDays: number;
   newExpiry: number | null;
-  /** 是否需要填写自定义价格（年度会员 / 永久会员）。 */
+  /** 是否需要填写自定义价格（年度会员 / AGES会员）。 */
   requiresAmountInput: boolean;
   amountFieldLabel: string;
   amountFieldPlaceholder: string;
@@ -117,7 +118,7 @@ const SetMembershipConfirmStep: React.FC<SetMembershipConfirmStepProps> = ({
   return (
   <div className={styles.sheetBody}>
     <div className={styles.confirmContent}>
-      <div className={styles.confirmIcon} style={{ color: selectedOption.color }} aria-hidden="true">
+      <div className={styles.confirmIcon} style={({ color: selectedOption.color })} aria-hidden="true">
         <IconCircleChevronUp width={48} height={48} strokeWidth={1.5} />
       </div>
       <h2 className={styles.confirmTitle}>确认操作</h2>
@@ -125,7 +126,7 @@ const SetMembershipConfirmStep: React.FC<SetMembershipConfirmStepProps> = ({
 
       <div
         className={styles.confirmSummary}
-        style={{ borderColor: `${selectedOption.color}33`, background: `${selectedOption.color}08` }}
+        style={({ borderColor: `${selectedOption.color}33`, background: `${selectedOption.color}08` })}
       >
         {isFree ? (
           <>
@@ -133,11 +134,11 @@ const SetMembershipConfirmStep: React.FC<SetMembershipConfirmStepProps> = ({
               <span className={styles.summaryLabel}>设置类型</span>
               <span
                 className={styles.summaryValue}
-                style={{
+                style={({
                   background: `${selectedOption.color}20`,
                   color: selectedOption.color,
                   borderColor: `${selectedOption.color}40`,
-                }}
+                })}
               >
                 {selectedOption.label}
               </span>
@@ -145,7 +146,7 @@ const SetMembershipConfirmStep: React.FC<SetMembershipConfirmStepProps> = ({
             <div className={styles.summaryDivider} />
             <div className={styles.summaryRow}>
               <span className={styles.summaryLabel}>会员状态</span>
-              <span className={styles.summaryValue} style={{ color: selectedOption.color, fontWeight: 800 }}>
+              <span className={styles.summaryValue} style={({ color: selectedOption.color, fontWeight: 800 })}>
                 基础权益
               </span>
             </div>
@@ -161,11 +162,11 @@ const SetMembershipConfirmStep: React.FC<SetMembershipConfirmStepProps> = ({
               <span className={styles.summaryLabel}>设置类型</span>
               <span
                 className={styles.summaryValue}
-                style={{
+                style={({
                   background: `${selectedOption.color}20`,
                   color: selectedOption.color,
                   borderColor: `${selectedOption.color}40`,
-                }}
+                })}
               >
                 {selectedOption.label}
               </span>
@@ -173,8 +174,8 @@ const SetMembershipConfirmStep: React.FC<SetMembershipConfirmStepProps> = ({
             <div className={styles.summaryDivider} />
             <div className={styles.summaryRow}>
               <span className={styles.summaryLabel}>有效期天数</span>
-              <span className={styles.summaryValue} style={{ color: selectedOption.color, fontWeight: 800 }}>
-                +{addedDays} 天
+              <span className={styles.summaryValue} style={({ color: selectedOption.color, fontWeight: 800 })}>
+                +{safeNum(addedDays)} 天
               </span>
             </div>
             <div className={styles.summaryDivider} />
@@ -189,11 +190,11 @@ const SetMembershipConfirmStep: React.FC<SetMembershipConfirmStepProps> = ({
               <span className={styles.summaryLabel}>设置类型</span>
               <span
                 className={styles.summaryValue}
-                style={{
+                style={({
                   background: `${selectedOption.color}20`,
                   color: selectedOption.color,
                   borderColor: `${selectedOption.color}40`,
-                }}
+                })}
               >
                 {selectedOption.label} × {multiplier}
               </span>
@@ -201,8 +202,8 @@ const SetMembershipConfirmStep: React.FC<SetMembershipConfirmStepProps> = ({
             <div className={styles.summaryDivider} />
             <div className={styles.summaryRow}>
               <span className={styles.summaryLabel}>追加天数</span>
-              <span className={styles.summaryValue} style={{ color: selectedOption.color, fontWeight: 800 }}>
-                +{addedDays} 天
+              <span className={styles.summaryValue} style={({ color: selectedOption.color, fontWeight: 800 })}>
+                +{safeNum(addedDays)} 天
               </span>
             </div>
             <div className={styles.summaryDivider} />
@@ -229,7 +230,7 @@ const SetMembershipConfirmStep: React.FC<SetMembershipConfirmStepProps> = ({
           <div className={styles.confirmWarning}>
             <IconWarningTriangle width={16} height={16} strokeWidth={2} />
             <p>
-              当前会员档位高于所选档位，默认<strong>保持原档位</strong>，仅追加 {addedDays} 天时长。
+              当前会员档位高于所选档位，默认<strong>保持原档位</strong>，仅追加 {safeNum(addedDays)} 天时长。
               已开通子账号的门店一旦降档，会员将买不回原档位。
             </p>
           </div>
@@ -352,7 +353,7 @@ const SetMembershipConfirmStep: React.FC<SetMembershipConfirmStepProps> = ({
       ) : isCurrentLifetime && !isLifetime ? (
         <div className={styles.confirmWarning}>
           <IconWarningTriangle width={16} height={16} strokeWidth={2} />
-          <p>当前为永久会员，降级后账户到期需要续期</p>
+          <p>当前为AGES会员，降级后账户到期需要续期</p>
         </div>
       ) : null}
     </div>

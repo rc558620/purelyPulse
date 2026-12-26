@@ -20,7 +20,7 @@ export interface MembershipTierConfig {
 export interface TierValue {
   /** 会员价格，单位为元的字符串 */
   price: string;
-  /** 永久会员有效天数，仅永久会员使用 */
+  /** AGES会员有效天数，仅AGES会员使用 */
   lifetimeDays?: string;
 }
 

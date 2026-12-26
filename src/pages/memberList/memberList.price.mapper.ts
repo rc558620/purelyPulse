@@ -8,7 +8,10 @@ import type {
   RenewalPricePlanId,
 } from './memberList.pricing.types';
 
-/** 档位展示名：与商家端文案保持一致（永久档位统一展示为 AGES会员）。 */
+/**
+ * 档位展示名：前后端统一口径，lifetime 档展示为「AGES会员」。
+ * 历史旧称「永久会员」只作兼容，不直接透出。
+ */
 const LOCKED_PRICE_PLAN_NAMES: Record<string, string> = {
   monthly: '月度会员',
   quarterly: '季度会员',

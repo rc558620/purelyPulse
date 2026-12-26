@@ -27,7 +27,7 @@ const revenueTypeToneMap: Record<string, HomeRevenueTypeTone> = {
   月卡会员: 'lime',
   季度会员: 'emerald',
   年卡会员: 'blue',
-  永久会员: 'purple',
+  AGES会员: 'purple',
   其他充值: 'slate',
 };
 

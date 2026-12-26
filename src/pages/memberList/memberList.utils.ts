@@ -15,7 +15,7 @@ export function formatMemberRelativeTime(timestamp: number): string {
   return `${Math.floor(diff / (365 * dayMs))} 年前`;
 }
 
-/** 格式化会员到期时间，返回展示文案（免费/永久无到期时间返回空，有到期日期返回"到期 MM-DD"或"MM-DD 到期"等）。 */
+/** 格式化会员到期时间，返回展示文案（免费会员无到期时间返回空；付费档位含AGES会员统一展示「已到期 / N 天后到期 / YYYY-MM-DD 到期」）。 */
 export function formatMemberExpiry(
   membershipExpiry: number | null | undefined,
   level: MemberLevel,
@@ -24,21 +24,8 @@ export function formatMemberExpiry(
   if (level === 'free') {
     return '';
   }
-  
-  // 永久会员：如果服务器返回了到期时间则显示，否则返回空（真正的永久）
-  if (level === 'lifetime') {
-    if (membershipExpiry == null || membershipExpiry <= 0) {
-      return '';
-    }
-    const date = new Date(membershipExpiry);
-    if (Number.isNaN(date.getTime())) {
-      return '';
-    }
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${date.getFullYear()}-${month}-${day} 到期`;
-  }
-  
+
+  // AGES会员与其它付费档位一致：实际有效期为 730 天，到期后同样展示「已到期」
   if (membershipExpiry == null) {
     return '';
   }

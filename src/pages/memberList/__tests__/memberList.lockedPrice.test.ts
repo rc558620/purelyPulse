@@ -5,7 +5,7 @@ import type { MemberDetail } from '../memberList.types';
  * 会员详情「首购锁定价快照」映射用例。
  *
  * 后端 `PulseMemberDetailDto.lockedPrices` 是新增字段，前端必须：
- * - 把 Prisma 档位（yearly / lifetime）映射成运营看得懂的档位名（永久统一为 AGES会员）
+ * - 把 Prisma 档位（yearly / lifetime）映射成运营看得懂的档位名（统一展示为「AGES会员」）
  * - 把来源映射成展示名（商家续费成交 / 平台设置等级）
  * - 对缺失字段的脏数据容错（缺档位或金额的条目直接丢弃，不渲染空行）
  */
@@ -109,7 +109,7 @@ describe('会员详情首购锁定价映射', () => {
         lockedAt: 1773500000000,
       },
       {
-        // 永久档位与商家端文案保持一致
+        // 统一展示「AGES会员」
         planId: 'lifetime',
         planName: 'AGES会员',
         priceDisplay: '598',

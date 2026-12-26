@@ -50,11 +50,11 @@ const validateTierValue = (
   const daysValue = safeNum(Number.parseInt(daysText, 10), -1);
 
   if (!daysText) {
-    return '请输入永久会员有效期（天）';
+    return '请输入AGES会员有效期（天）';
   }
 
   if (daysValue <= 0) {
-    return '永久会员有效期必须大于 0 天';
+    return 'AGES会员有效期必须大于 0 天';
   }
 
   return null;

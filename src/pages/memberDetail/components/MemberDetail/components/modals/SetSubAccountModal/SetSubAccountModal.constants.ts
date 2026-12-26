@@ -2,7 +2,7 @@
 /** 子账号数量上限，与后端 DTO 的 @Max(10) 对齐：不夹一次，输 99 就是一次必现的 400。 */
 export const QUOTA_MAX = 10;
 
-/** 子账号加价只对年 / 永久档位有意义：月 / 季会员开不了子账号，永远不需要补录。 */
+/** 子账号加价只对年 / AGES会员档位有意义：月 / 季会员开不了子账号，永远不需要补录。 */
 export const SUB_ACCOUNT_PRICING_PLAN_IDS: ReadonlySet<string> = new Set<string>([
   'yearly',
   'lifetime',

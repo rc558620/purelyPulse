@@ -111,7 +111,7 @@ export const IconInfoCircle = (props: SvgProps): React.JSX.Element => (
   </svg>
 );
 
-/** 警告三角：永久会员降级与风险提示。 */
+/** 警告三角：AGES会员降级与风险提示。 */
 export const IconWarningTriangle = (props: SvgProps): React.JSX.Element => (
   <svg aria-hidden="true" viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2.2} {...props}>
     <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />

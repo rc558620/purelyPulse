@@ -11,7 +11,7 @@ interface SetSubAccountLockedPriceCardProps {
   lockedPrices: MemberLockedPrice[];
   /** 弹窗顶部当前选中的子账号配额；补录表单的数量只读镜像它 */
   quotaCount: number;
-  /** 年 / 永久会员才存在「补录」的必要 */
+  /** 年 / AGES会员才存在「补录」的必要 */
   isEligible: boolean;
   isSubmitting: boolean;
   isResettingLockedPrice: boolean;
@@ -34,7 +34,7 @@ const SetSubAccountLockedPriceCard: React.FC<SetSubAccountLockedPriceCardProps> 
 }) => {
   const [isResetConfirming, setIsResetConfirming] = useState<boolean>(false);
 
-  // 有子账号能力但年 / 永久档位缺子账号加价：续费价会按纯配置价收，
+  // 有子账号能力但年 / AGES会员档位缺子账号加价：续费价会按纯配置价收，
   // 子账号部分等于白送，需要显式提示运营（月 / 季开不了子账号，不算待补录）
   const hasPendingBackfill =
     isEligible &&
@@ -88,7 +88,7 @@ const SetSubAccountLockedPriceCard: React.FC<SetSubAccountLockedPriceCardProps> 
         />
         {hasPendingBackfill ? (
           <span className={styles.lockedPriceWarning}>
-            年 / 永久档位尚未补录子账号加价：续费价不会计入子账号部分，
+            年 / AGES会员档位尚未补录子账号加价：续费价不会计入子账号部分，
             客户实际拥有子账号权益，这部分等于白送
           </span>
         ) : null}

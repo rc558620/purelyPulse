@@ -37,7 +37,7 @@ export interface SubAccountRoleSummary {
 export interface SubAccountCapability {
   /** 当前门店配置的子账号额度（0 = 未启用）。 */
   subAccountQuota: number;
-  /** 该商家是否具备配置子账号的资格（年/永久会员）。 */
+  /** 该商家是否具备配置子账号的资格（年/AGES会员）。 */
   subAccountEligible: boolean;
   /** 子账号能力是否实际开启（quota > 0 且有资格）。 */
   subAccountCapabilityEnabled: boolean;
@@ -154,7 +154,7 @@ export interface MemberDetail {
   subAccountQuotaRecordHistory?: MemberSubAccountQuotaRecord[];
   /** 备注。 */
   remark?: string;
-  /** 会员到期时间戳（永久会员为 null）。 */
+  /** 会员到期时间戳（由后端按套餐有效期推导，AGES会员为 730 天到期时间；免费 / 缺失时为空）。 */
   membershipExpiry?: number | null;
   /** 子账号能力快照（平台侧）。 */
   subAccountCapability?: SubAccountCapability;
@@ -204,7 +204,7 @@ export interface MemberListItem {
   rechargeCount?: number;
   /** 备注信息。 */
   remark?: string;
-  /** 会员到期时间戳（永久会员可能为 null）。 */
+  /** 会员到期时间戳（由后端按套餐有效期推导，AGES会员为 730 天到期时间；免费 / 缺失时为空）。 */
   membershipExpiry?: number | null;
   /**
    * 续费价是否被调整过（曾经调过即 true，清空恢复配置价后仍为 true）。

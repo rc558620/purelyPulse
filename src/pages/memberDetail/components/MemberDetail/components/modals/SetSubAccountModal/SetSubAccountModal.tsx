@@ -16,12 +16,13 @@ import type { SetSubAccountModalProps } from './SetSubAccountModal.types';
 /** ESC 关闭：与 aria-modal 配套的键盘退出通路。 */
 const ESCAPE_KEY = 'Escape';
 
-/** 当前会员等级 → 子账号加价所属档位（永久与年度都支持子账号加价）。 */
+/** 当前会员等级 → 子账号加价所属档位（AGES会员与年度都支持子账号加价）。 */
 const CURRENT_SUB_ACCOUNT_PLAN_ID: Partial<Record<string, string>> = {
   annual: 'yearly',
   lifetime: 'lifetime',
 };
 
+// 档位展示名统一为「AGES会员」（历史旧称「永久会员」只作兼容）
 const SUB_ACCOUNT_PLAN_NAMES: Record<string, string> = {
   yearly: '年度会员',
   lifetime: 'AGES会员',
@@ -48,7 +49,7 @@ const SetSubAccountModal: React.FC<SetSubAccountModalProps> = ({
   // 成交价快照：让运营看得到「当前是什么价、子账号加价补录了没有」，
   // 而不只是一个重置按钮
   const lockedPrices = useMemo(() => member.lockedPrices ?? [], [member.lockedPrices]);
-  // 年 / 永久会员即使没有成交快照（如重置后被清空 / 从未成交），
+  // 年 / AGES会员即使没有成交快照（如重置后被清空 / 从未成交），
   // 也必须始终给出当前档位的子账号加价输入框，否则运营无法配置这部分续费价
   const editableLockedPrices = useMemo(() => {
     if (!isEligible) {

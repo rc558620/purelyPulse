@@ -7,7 +7,7 @@ import { QUOTA_MAX } from '../SetSubAccountModal.constants';
 interface UseSubAccountQuotaEditorParams {
   /** 进入弹窗时的配额快照，用于判定本次是否发生变更 */
   initialQuota: number;
-  /** 只有年 / 永久会员允许编辑配额 */
+  /** 只有年 / AGES会员允许编辑配额 */
   isEligible: boolean;
 }
 

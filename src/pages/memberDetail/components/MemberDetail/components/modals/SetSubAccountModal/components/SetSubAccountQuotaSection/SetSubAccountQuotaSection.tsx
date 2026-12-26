@@ -29,7 +29,7 @@ const getQuotaHintText = (isEligible: boolean, isZeroSelected: boolean, selected
     return `已选 ${safeNum(selectedQuota)} 个子账号槽位，商家可在 purelyProfit 端为员工分配角色`;
   }
 
-  return '请先升级至年会员或永久会员以开通子账号';
+  return '请先升级至年会员或AGES会员以开通子账号';
 };
 
 const SetSubAccountQuotaSection: React.FC<SetSubAccountQuotaSectionProps> = ({
@@ -48,7 +48,7 @@ const SetSubAccountQuotaSection: React.FC<SetSubAccountQuotaSectionProps> = ({
       <IconSlotGrid width={14} height={14} />
       子账号数量
       <span className={styles.sectionLabelSub}>
-        {isEligible ? `可选 0~${quotaMax} 个` : '需年/永久会员'}
+        {isEligible ? `可选 0~${quotaMax} 个` : '需年/AGES会员'}
       </span>
     </div>
 

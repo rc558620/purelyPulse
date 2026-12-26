@@ -1,5 +1,6 @@
 // SetMembershipModal 纯函数：日期、金额、额度与提交参数的计算。
 // fenToYuan 已删除：前端不做分转元转换。金额展示值由后端直接返回 xxxDisplay 字段。
+import { safeNum } from '@utils/utils';
 import type { MemberLevel } from '@pages/memberList/memberList.types';
 import {
   BASE_DURATION_OPTIONS,
@@ -33,15 +34,15 @@ export const formatMembershipExpiry = (ts: number): string => {
 };
 
 export const formatMembershipDaysLeft = (ts: number): string => {
-  const diff = ts - Date.now();
+  const diff = safeNum(ts - Date.now());
   if (diff <= 0) return '已过期';
   const days = Math.ceil(diff / DAY_MS);
-  if (days < 31) return `还有 ${days} 天`;
-  if (days < 366) return `还有约 ${Math.round(days / 30)} 个月`;
-  return `还有约 ${(days / 365).toFixed(1)} 年`;
+  if (days < 31) return `还有 ${safeNum(days)} 天`;
+  if (days < 366) return `还有约 ${safeNum(Math.round(days / 30))} 个月`;
+  return `还有约 ${safeNum(days / 365).toFixed(1)} 年`;
 };
 
-/** 永久档位的天数由后端配置下发，其余档位直接用常量表 */
+/** AGES会员档位的天数由后端配置下发，其余档位直接用常量表 */
 export const buildDurationOptions = (lifetimeMembershipDays: number): DurationOption[] =>
   BASE_DURATION_OPTIONS.map((option) => (
     option.value === 'lifetime'
@@ -188,7 +189,7 @@ export const buildConfirmOptions = ({
   if (!isFree) {
     options.countAsIncome = countAsIncome;
     // 期数：后端据此按「每期额度 × 期数」赠送新客额度，与追加天数同一口径。
-    // 永久会员没有「期」的概念，固定 1 期
+    // AGES会员按整档有效期（730 天）一次写入、弹窗不提供多期叠加，固定 1 期
     options.multiplier = isLifetime ? 1 : multiplier;
   }
 

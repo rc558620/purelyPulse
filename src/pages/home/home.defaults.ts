@@ -11,7 +11,7 @@ import type {
 /** 后端支持的营收周期，顺序与页面 tab 一致。 */
 export const REVENUE_PERIODS: RevenuePeriod[] = ['today', 'week', 'month', 'season'];
 /** 充值类型分布缺失时的默认分类。 */
-export const REVENUE_TYPE_DEFAULTS = ['月卡会员', '季度会员', '年卡会员', '永久会员', '其他充值'] as const;
+export const REVENUE_TYPE_DEFAULTS = ['月卡会员', '季度会员', '年卡会员', 'AGES会员', '其他充值'] as const;
 
 export const createEmptyRevenuePeriod = (): HomeRevenuePeriodData => ({
   dates: [],

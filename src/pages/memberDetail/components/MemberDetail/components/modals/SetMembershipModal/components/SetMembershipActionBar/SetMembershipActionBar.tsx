@@ -29,7 +29,7 @@ const getConfirmLabel = (
 ): string => {
   if (isSubmitting) return '提交中...';
   const prefix = step === 'confirm' ? '确认设置' : '确认选择';
-  if (isLifetime) return `${prefix}永久会员`;
+  if (isLifetime) return `${prefix}AGES会员`;
   if (isFree) return `${prefix}免费会员`;
   return `${prefix}${shortLabel} × ${multiplier}`;
 };
@@ -53,10 +53,10 @@ const SetMembershipActionBar: React.FC<SetMembershipActionBarProps> = ({
     <button
       type="button"
       className={styles.confirmBtn}
-      style={{
+      style={({
         background: `linear-gradient(135deg, ${selectedOption.color}, ${selectedOption.color}cc)`,
         boxShadow: `0 4px 16px ${selectedOption.color}55`,
-      }}
+      })}
       onClick={onConfirm}
       disabled={(step === 'select' && isSameAsNow) || isSubmitting || isConfirmDisabled}
     >

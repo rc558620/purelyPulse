@@ -16,7 +16,7 @@ interface UseMembershipPricingPreviewParams {
   amountInput: string;
   subAccountCountInput: string;
   subAccountAmountInput: string;
-  /** 仅年度 / 永久会员需要自定义价格，其它档位不必请求预览 */
+  /** 仅年度 / AGES会员需要自定义价格，其它档位不必请求预览 */
   enabled: boolean;
 }
 

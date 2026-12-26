@@ -44,7 +44,7 @@ const REVENUE_TYPE_META_MAP: Record<string, RevenueTypeMeta> = {
     color: '#6366f1',
     tone: 'toneIndigo',
   },
-  永久会员: {
+  AGES会员: {
     color: '#a855f7',
     tone: 'toneOrange',
   },

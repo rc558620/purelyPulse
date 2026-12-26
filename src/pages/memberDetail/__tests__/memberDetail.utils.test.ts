@@ -10,7 +10,7 @@ import type { MemberLockedPrice } from '@pages/memberList/memberList.pricing.typ
  * 子账号加价补录状态用例。
  *
  * 判据必须与后端「待补录子账号加价」清单、成交价快照卡里的告警一致：
- * 有子账号权益（年 / 永久）**且**年 / 永久档位缺子账号加价。
+ * 有子账号权益（年 / AGES会员）**且**年 / AGES会员档位缺子账号加价。
  * 月 / 季档位不参与——门店端开不了子账号，算进来会让年度会员全部误报待补录。
  */
 
@@ -38,14 +38,14 @@ describe('resolveSubAccountBackfillState', () => {
     }
   });
 
-  it('年 / 永久会员且年 / 永久档位缺加价时是待补录', () => {
+  it('年 / AGES会员且年 / AGES会员档位缺加价时是待补录', () => {
     for (const level of ['annual', 'lifetime'] as const) {
       expect(
         resolveSubAccountBackfillState(level, [buildLockedPrice()]),
       ).toBe('pending');
       expect(
         resolveSubAccountBackfillState(level, [
-          buildLockedPrice({ planId: 'lifetime', planName: '永久会员' }),
+          buildLockedPrice({ planId: 'lifetime', planName: 'AGES会员' }),
         ]),
       ).toBe('pending');
     }
@@ -80,7 +80,7 @@ describe('resolveSubAccountAddOnPriceDisplay', () => {
   it('取与当前会员等级同档位已补录的加价（年度 → 年卡）', () => {
     expect(
       resolveSubAccountAddOnPriceDisplay('annual', [
-        buildLockedPrice({ planId: 'lifetime', planName: '永久会员', subAccountAmountDisplay: '1200' }),
+        buildLockedPrice({ planId: 'lifetime', planName: 'AGES会员', subAccountAmountDisplay: '1200' }),
         buildLockedPrice({ planId: 'yearly', subAccountAmountDisplay: '1000' }),
       ]),
     ).toBe('1000');
@@ -88,15 +88,15 @@ describe('resolveSubAccountAddOnPriceDisplay', () => {
     expect(
       resolveSubAccountAddOnPriceDisplay('lifetime', [
         buildLockedPrice({ planId: 'yearly', subAccountAmountDisplay: '1000' }),
-        buildLockedPrice({ planId: 'lifetime', planName: '永久会员', subAccountAmountDisplay: '1200' }),
+        buildLockedPrice({ planId: 'lifetime', planName: 'AGES会员', subAccountAmountDisplay: '1200' }),
       ]),
     ).toBe('1200');
   });
 
-  it('同档位没补录时回落其它已补录的年 / 永久档位，而不是直接不展示', () => {
+  it('同档位没补录时回落其它已补录的年 / AGES会员档位，而不是直接不展示', () => {
     expect(
       resolveSubAccountAddOnPriceDisplay('annual', [
-        buildLockedPrice({ planId: 'lifetime', planName: '永久会员', subAccountAmountDisplay: '1200' }),
+        buildLockedPrice({ planId: 'lifetime', planName: 'AGES会员', subAccountAmountDisplay: '1200' }),
       ]),
     ).toBe('1200');
   });

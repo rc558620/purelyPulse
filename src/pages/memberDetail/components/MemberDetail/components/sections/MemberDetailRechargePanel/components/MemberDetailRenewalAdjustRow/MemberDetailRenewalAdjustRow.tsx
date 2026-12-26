@@ -6,10 +6,10 @@ import type { MemberRenewalPriceAdjustRecord } from '@pages/memberList/memberLis
 import { formatMemberDateTime } from '../../../../../../../memberDetail.utils';
 import pageStyles from '../../../../../../../memberDetail.module.less';
 
-/** 根据套餐名称推断时长类型，用于着色（与充值记录行同一套语义）。 */
+/** 根据套餐名称推断时长类型，用于着色（与充值记录行同一套语义，兼容历史旧称） */
 const getPlanColorClass = (planName: string): string => {
   const name = planName ?? '';
-  if (name.includes('永久')) return pageStyles.planColorLifetime;
+  if (name.includes('永久') || name.toUpperCase().includes('AGES')) return pageStyles.planColorLifetime;
   if (name.includes('年度')) return pageStyles.planColorAnnual;
   if (name.includes('季度')) return pageStyles.planColorQuarterly;
   if (name.includes('月度')) return pageStyles.planColorMonthly;

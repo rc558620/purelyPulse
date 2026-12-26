@@ -13,7 +13,7 @@ interface CapabilityItem {
 const CAPABILITY_ITEMS: CapabilityItem[] = [
   {
     key: 'quota-range',
-    content: <>子账号额度由平台设置，<strong>1~10</strong> 个，仅限年/永久会员使用</>,
+    content: <>子账号额度由平台设置，<strong>1~10</strong> 个，仅限年/AGES会员使用</>,
   },
   {
     key: 'settings-guard',

@@ -3,13 +3,13 @@ import type { MemberLevel, MemberSortOrder, MemberStatus } from './memberList.ty
 
 export type PaidMemberLevel = Exclude<MemberLevel, 'free'>;
 
-/** 会员等级显示映射。 */
+/** 会员等级显示映射（统一口径：lifetime 档展示为「AGES」）。 */
 export const LEVEL_LABEL: Record<MemberLevel, string> = {
   free: '免费',
   monthly: '月卡',
   quarterly: '季卡',
   annual: '年卡',
-  lifetime: '永久',
+  lifetime: 'AGES',
 };
 
 /** 会员状态显示映射。 */
@@ -76,8 +76,8 @@ export const MEMBERSHIP_REVENUE_CONFIG: Record<PaidMemberLevel, {
     amountDisplay: '369',
   },
   lifetime: {
-    planName: '永久会员',
-    revenueTypeLabel: '永久会员',
+    planName: 'AGES会员',
+    revenueTypeLabel: 'AGES会员',
     amountDisplay: '398',
   },
 };

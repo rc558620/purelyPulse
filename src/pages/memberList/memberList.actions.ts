@@ -157,7 +157,7 @@ export const submitMemberMembership = async (
 
   if (level !== 'free') {
     const config = MEMBERSHIP_REVENUE_CONFIG[level];
-    // 年度会员 / 永久会员支持在弹窗内自定义价格，其余档位按固定配置价计入
+    // 年度会员 / AGES会员支持在弹窗内自定义价格，其余档位按固定配置价计入
     const supportsCustomAmountDisplay = level === 'annual' || level === 'lifetime';
     const customAmountDisplay = options?.amountDisplay?.trim();
 
@@ -349,7 +349,7 @@ export const submitMemberCancelAccount = async (memberId: string): Promise<void>
   });
 };
 
-/** 提交子账号配额设置（平台侧，仅允许年/永久会员商家）。角色分配由商家在 purelyProfit 端操作。 */
+/** 提交子账号配额设置（平台侧，仅允许年/AGES会员商家）。角色分配由商家在 purelyProfit 端操作。 */
 export const submitSubAccountQuota = async (
   memberId: string,
   quota: number,

@@ -2,10 +2,10 @@
 import type { SelectOption } from '@components/form/SelectView/types';
 import type { MemberRecordType } from './memberRecords.types';
 
-/** 会员等级下拉：文案与会员详情 / 会员列表的档位口径保持一致（永久 / 年卡 / 季卡 / 月卡 / 免费）。 */
+/** 会员等级下拉：文案与会员详情 / 会员列表的档位口径保持一致（AGES / 年卡 / 季卡 / 月卡 / 免费）。 */
 export const MEMBER_RECORD_LEVEL_OPTIONS: SelectOption[] = [
   { value: 'all', label: '全部等级' },
-  { value: 'lifetime', label: '永久' },
+  { value: 'lifetime', label: 'AGES' },
   { value: 'annual', label: '年卡' },
   { value: 'quarterly', label: '季卡' },
   { value: 'monthly', label: '月卡' },

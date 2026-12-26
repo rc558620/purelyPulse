@@ -16,8 +16,8 @@ const BACKFILL_BADGE_LABELS: Record<'pending' | 'backfilled', string> = {
 /** 徽章悬浮说明：补录这件事影响的是实际扣款，必须让运营看懂后果 */
 const BACKFILL_BADGE_HINTS: Record<'pending' | 'backfilled', string> = {
   pending:
-    '年 / 永久档位尚未补录子账号加价：续费价不会计入子账号部分，客户实际拥有子账号权益，这部分等于白送',
-  backfilled: '年 / 永久档位的子账号加价已补录，续费价已计入这部分加价',
+    '年 / AGES会员档位尚未补录子账号加价：续费价不会计入子账号部分，客户实际拥有子账号权益，这部分等于白送',
+  backfilled: '年 / AGES会员档位的子账号加价已补录，续费价已计入这部分加价',
 };
 
 interface MemberDetailSubAccountBackfillBadgeProps {

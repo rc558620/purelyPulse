@@ -1,12 +1,12 @@
-// 会员套餐配置 hook：拉取永久会员有效天数与年度 / 永久会员默认价格。
+// 会员套餐配置 hook：拉取AGES会员有效天数与年度 / AGES会员默认价格。
 import { useEffect, useRef, useState } from 'react';
 import { MEMBERSHIP_TIER_DEFAULT_VALUES } from '../../membershipSettings/membershipSettings.constants';
 import { fetchMembershipSettings } from '../../membershipSettings/membershipSettings.service';
 
 export interface UseMemberDetailMembershipSettingsReturn {
-  /** 永久会员当前有效天数配置。 */
+  /** AGES会员当前有效天数配置。 */
   lifetimeMembershipDays: number;
-  /** 永久会员当前价格展示值（后端直接返回，前端不再分转元）。 */
+  /** AGES会员当前价格展示值（后端直接返回，前端不再分转元）。 */
   lifetimeMembershipAmountDisplay: string;
   /** 年度会员当前价格展示值（后端直接返回，前端不再分转元）。 */
   annualMembershipAmountDisplay: string;

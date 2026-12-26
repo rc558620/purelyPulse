@@ -278,9 +278,11 @@ export const normalizeMemberLevel = (value: string): MemberLevel => {
     case 'yearly':
     case 'year':
       return 'annual';
+    // 历史 AGES 别名与 lifetime 为同一档位
     case 'lifetime':
     case 'forever':
     case 'permanent':
+    case 'ages':
       return 'lifetime';
     case 'free':
     default:

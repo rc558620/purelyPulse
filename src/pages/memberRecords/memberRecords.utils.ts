@@ -76,7 +76,7 @@ export const buildMemberRecordsQuerySummary = (query: MemberRecordsQuery): strin
 
 /** 等级筛选项的展示文案（摘要用；下拉选项文案在 constants 里维护）。 */
 const MEMBER_RECORD_LEVEL_TEXT: Record<Exclude<MemberRecordsQuery['level'], 'all'>, string> = {
-  lifetime: '永久',
+  lifetime: 'AGES',
   annual: '年卡',
   quarterly: '季卡',
   monthly: '月卡',

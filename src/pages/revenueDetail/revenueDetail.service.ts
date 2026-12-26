@@ -12,7 +12,7 @@ import type {
 } from './revenueDetail.types';
 
 const REVENUE_DETAIL_API_PATH = resolveEnvPath(import.meta.env.VITE_REVENUE_DETAIL_API_PATH, '/revenue-detail');
-const DEFAULT_REVENUE_TYPE_LABELS = ['月卡会员', '季度会员', '年卡会员', '永久会员', '其他充值'] as const;
+const DEFAULT_REVENUE_TYPE_LABELS = ['月卡会员', '季度会员', '年卡会员', 'AGES会员', '其他充值'] as const;
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> => (
   typeof value === 'object' && value !== null && !Array.isArray(value)
