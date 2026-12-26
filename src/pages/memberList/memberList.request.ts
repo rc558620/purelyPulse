@@ -99,6 +99,27 @@ const resolveMemberListTotal = (payload: unknown, loadedCount: number): number =
   return loadedCount;
 };
 
+/** 解析列表是否还有下一页：优先后端 hasMore，缺失时按「已加载条数 < total」推导，空页一律停止。 */
+const resolveMemberListHasMore = (
+  payload: unknown,
+  page: number,
+  pageSize: number,
+  pageCount: number,
+  total: number,
+): boolean => {
+  const serverHasMore = pickOptionalBoolean(payload, LOG_HAS_MORE_CANDIDATES);
+  if (serverHasMore !== undefined) {
+    return serverHasMore;
+  }
+
+  if (pageCount === 0) {
+    return false;
+  }
+
+  const loadedCount = (page - 1) * pageSize + pageCount;
+  return loadedCount < total;
+};
+
 /** 会员列表单页请求：筛选与分页全部由后端权威处理。 */
 export const requestMemberList = async (query: MemberListQuery, page: number, pageSize: number): Promise<MemberListPageResult> => {
   const response = await http.get<unknown>(MEMBER_LIST_API_PATH, {
@@ -136,7 +157,7 @@ export const requestMemberList = async (query: MemberListQuery, page: number, pa
     members: memberList,
     stats: buildMemberListStats(memberList, response),
     total,
-    hasMore: memberList.length < total,
+    hasMore: resolveMemberListHasMore(response, page, pageSize, memberList.length, total),
   };
 };
 

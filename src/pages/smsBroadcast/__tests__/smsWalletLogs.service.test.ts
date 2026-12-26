@@ -155,4 +155,16 @@ describe('fetchSmsWalletLogs', () => {
 
     expect(result.logs[0].id).toBe('sms-wallet-log-0');
   });
+
+  it('空页即使后端 hasMore 为 true 也判为到底，避免自动加载死循环', async () => {
+    mocks.httpGet.mockResolvedValue(buildPayload([], { hasMore: true, total: 40 }));
+
+    const result = await fetchSmsWalletLogs({
+      query: { storeId: '12', tab: 'all' },
+      page: 3,
+    });
+
+    expect(result.logs).toEqual([]);
+    expect(result.hasMore).toBe(false);
+  });
 });

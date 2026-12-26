@@ -143,7 +143,8 @@ const requestSmsAccounts = async (
     // 命中当前筛选条件的总数（含 health），列表头「N 家」的事实源；
     // 后端在无可访问门店等分支下可能不回传，退回已加载条数而不是 0
     total: safeNum(response?.total, rawItems.length),
-    hasMore: response?.hasMore === true,
+    // 空页一律视为到底：后端 hasMore 若误报为 true，自动加载会反复请求空页形成死循环
+    hasMore: response?.hasMore === true && rawItems.length > 0,
   };
 };
 
@@ -306,7 +307,8 @@ const requestSmsWalletLogs = async (
     logs: rawItems.map(mapSmsWalletLog),
     stats: mapSmsWalletLogStats(response?.stats),
     total: safeNum(response?.total, rawItems.length),
-    hasMore: response?.hasMore === true,
+    // 空页一律视为到底：后端 hasMore 若误报为 true，自动加载会反复请求空页形成死循环
+    hasMore: response?.hasMore === true && rawItems.length > 0,
     page: safeNum(response?.page, normalizedPage),
   };
 };

@@ -211,4 +211,67 @@ describe('会员列表分页映射', () => {
 
     expect(result.hasMore).toBe(true);
   });
+
+  it('末页不足一页且后端未下发 hasMore 时停止加载，不再按当前页条数误判', async () => {
+    mocks.httpGet.mockResolvedValueOnce({
+      items: [buildListItemPayload(), buildListItemPayload({ id: '43' })],
+      total: 22,
+    });
+
+    const result = await fetchMemberList({
+      keyword: '',
+      status: 'all',
+      level: 'all',
+      expiry: 'all',
+      pendingSubAccountBackfill: false,
+      renewalPriceAdjusted: false,
+      sortBy: 'default',
+      sortOrder: 'desc',
+    }, 2);
+
+    expect(result.hasMore).toBe(false);
+  });
+
+  it('越界空页即使 total 大于已加载条数也返回 hasMore=false，避免自动加载死循环', async () => {
+    mocks.httpGet.mockResolvedValueOnce({
+      items: [],
+      total: 22,
+    });
+
+    const result = await fetchMemberList({
+      keyword: '',
+      status: 'all',
+      level: 'all',
+      expiry: 'all',
+      pendingSubAccountBackfill: false,
+      renewalPriceAdjusted: false,
+      sortBy: 'default',
+      sortOrder: 'desc',
+    }, 98);
+
+    expect(result.hasMore).toBe(false);
+  });
+
+  it('后端明确下发 hasMore=false 时直接尊重，不再由前端二次推导', async () => {
+    mocks.httpGet.mockResolvedValueOnce({
+      items: [buildListItemPayload()],
+      total: 22,
+      page: 1,
+      pageSize: 20,
+      hasMore: false,
+    });
+
+    const result = await fetchMemberList({
+      keyword: '',
+      status: 'all',
+      level: 'all',
+      expiry: 'all',
+      pendingSubAccountBackfill: false,
+      renewalPriceAdjusted: false,
+      sortBy: 'default',
+      sortOrder: 'desc',
+    }, 1);
+
+    expect(result.hasMore).toBe(false);
+  });
 });
