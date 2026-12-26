@@ -1,7 +1,16 @@
 {
-  "files": [],
-  "references": [
-    { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.node.json" }
-  ]
+  // 本文件只服务 IDE 与编辑器体验：全量纳入 src（含测试），并加载测试所需的全局类型。
+  // 生产构建门禁走 tsconfig.app.json + tsconfig.node.json（见 package.json 的 typecheck / build），
+  // 二者仍排除测试，避免测试类型错误阻断发版。
+  // 若测试文件不被任何 project 收录，IDE 会把它们丢进没有 paths / jest-dom 增强的
+  // 「推断 project」，@pages 等别名与 toBeInTheDocument 会成片报 ts(2307)/(2339)。
+  // 注意：裸跑 `tsc -b` 会按本文件（含测试）检查，门禁命令请用 pnpm typecheck。
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.ide.tsbuildinfo",
+    // jest-dom 必须引用 /vitest 子入口：默认入口扩展的是 jest 命名空间，不会增强 vitest 的 Assertion<T>
+    "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom/vitest", "node"]
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist"]
 }

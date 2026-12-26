@@ -10,12 +10,12 @@ interface SetSubAccountChangeBannerProps {
 }
 
 const getChangeDescription = (initialQuota: number, selectedQuota: number): string => {
-  if (selectedQuota < initialQuota && initialQuota > 0) {
-    return '缩减额度后，超出部分的子账号槽位将被禁用，已分配的员工将无法继续使用子账号登录。';
-  }
-
   if (selectedQuota === 0) {
     return '关闭后所有子账号将立即失效，员工将只能使用主账号登录。';
+  }
+
+  if (selectedQuota < initialQuota && initialQuota > 0) {
+    return '缩减额度后，超出部分的子账号槽位将被禁用，已分配的员工将无法继续使用子账号登录。';
   }
 
   return '新增额度后商家可在 purelyProfit 端立即为新槽位分配员工。';

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SmsWalletLogQuery } from '../smsBroadcast.types';
 
 /**
  * 短信钱包变动记录分页 hook 用例：竞态与状态重置。
@@ -53,8 +54,8 @@ const buildPage = (
  * 查询条件必须是稳定引用：hook 的取数 effect 依赖 `query` 的引用相等，
  * 传入每次渲染新建的字面量会重复打首屏请求（页面层已用 useMemo 固定）。
  */
-const LIST_QUERY = { storeId: '12', tab: 'all' };
-const CONSUME_QUERY = { storeId: '12', tab: 'consume' };
+const LIST_QUERY: SmsWalletLogQuery = { storeId: '12', tab: 'all' };
+const CONSUME_QUERY: SmsWalletLogQuery = { storeId: '12', tab: 'consume' };
 
 describe('useSmsWalletLogList', () => {
   beforeEach(() => {
@@ -94,9 +95,9 @@ describe('useSmsWalletLogList', () => {
     );
 
     const { result, rerender } = renderHook(
-      ({ query }: { query: { storeId: string; tab: string } | null }) =>
+      ({ query }: { query: SmsWalletLogQuery | null }) =>
         useSmsWalletLogList(query),
-      { initialProps: { query: LIST_QUERY } },
+      { initialProps: { query: LIST_QUERY as SmsWalletLogQuery | null } },
     );
 
     await waitFor(() => expect(resolvers).toHaveLength(1));
@@ -173,9 +174,9 @@ describe('useSmsWalletLogList', () => {
     mocks.fetch.mockResolvedValue(buildPage(['1']));
 
     const { result, rerender } = renderHook(
-      ({ query }: { query: { storeId: string; tab: string } | null }) =>
+      ({ query }: { query: SmsWalletLogQuery | null }) =>
         useSmsWalletLogList(query),
-      { initialProps: { query: LIST_QUERY } },
+      { initialProps: { query: LIST_QUERY as SmsWalletLogQuery | null } },
     );
     await waitFor(() => expect(result.current.isInitialLoading).toBe(false));
 

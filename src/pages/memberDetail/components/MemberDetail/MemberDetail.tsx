@@ -66,7 +66,6 @@ const MemberDetail: React.FC = () => {
     member,
     memberLevel,
     memberExpiry,
-    lifetimeMembershipDays,
   });
 
   const modals = useMemberDetailModals({

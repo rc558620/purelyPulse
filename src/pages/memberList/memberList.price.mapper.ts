@@ -46,6 +46,11 @@ const mapLockedPriceItem = (value: unknown): MemberLockedPrice | null => {
     rawRenewalPriceDisplay && rawRenewalPriceDisplay.trim()
       ? rawRenewalPriceDisplay
       : null;
+  const hasDealLockedField =
+    typeof value === 'object' && value !== null && 'isDealLocked' in value;
+  const isDealLocked = hasDealLockedField
+    ? pickBooleanField(value, ['isDealLocked'])
+    : true;
 
   return {
     planId,
@@ -57,6 +62,7 @@ const mapLockedPriceItem = (value: unknown): MemberLockedPrice | null => {
     source,
     sourceLabel: LOCKED_PRICE_SOURCE_LABELS[source],
     lockedAt: pickNumberField(value, ['lockedAt', 'lockedAtMs']),
+    ...(isDealLocked ? {} : { isDealLocked: false }),
   };
 };
 
@@ -117,6 +123,7 @@ export const toMemberRenewalPriceList = (payload: unknown): MemberRenewalPrice[]
 const EMPTY_PRICING_PREVIEW: MemberPricingPreview = {
   targetPlanId: null,
   configPriceDisplay: '0',
+  overridePriceDisplay: null,
   subAccountAmountDisplay: '0',
   renewalPriceDisplay: '0',
   dealPriceDisplay: null,
@@ -133,6 +140,8 @@ export const toMemberPricingPreview = (value: unknown): MemberPricingPreview => 
   return {
     targetPlanId: pickStringField(value, ['targetPlanId']) || null,
     configPriceDisplay: pickStringField(value, ['configPriceDisplay']) || '0',
+    overridePriceDisplay:
+      pickStringField(value, ['overridePriceDisplay']) || null,
     subAccountAmountDisplay:
       pickStringField(value, ['subAccountAmountDisplay']) || '0',
     renewalPriceDisplay: pickStringField(value, ['renewalPriceDisplay']) || '0',

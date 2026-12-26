@@ -18,9 +18,9 @@ export type MemberDetailActiveModal =
 
 /** 由会员原始数据派生的展示态汇总。 */
 export interface MemberDetailMemberSummary {
-  /** 会员到期时间戳；永久会员缺到期时间时按最近一次充值推算。 */
+  /** 会员到期时间戳（后端按套餐时长推导，永久会员为配置的 730 天到期时间）。 */
   membershipExpiry: number | null | undefined;
-  /** 到期文案（如「2026.10.01 到期 / 永久有效」）；免费会员不展示。 */
+  /** 到期文案（如「2026.10.01 到期」）；免费会员或缺失到期时间时不展示。 */
   membershipExpiryText: string | null;
   /**
    * 子账号加价的补录状态：会员级判定，不是某条记录的历史快照，
@@ -39,6 +39,4 @@ export interface MemberDetailMemberSummarySource {
   memberLevel: MemberLevel;
   /** 后端返回的会员到期时间。 */
   memberExpiry: number | null | undefined;
-  /** 永久会员的有效天数配置。 */
-  lifetimeMembershipDays: number;
 }

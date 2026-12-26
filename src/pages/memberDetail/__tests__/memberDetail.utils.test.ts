@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildLockedPricePreviewSignature,
   resolveSubAccountAddOnPriceDisplay,
   resolveSubAccountBackfillState,
 } from '../memberDetail.utils';
@@ -122,5 +123,32 @@ describe('resolveSubAccountAddOnPriceDisplay', () => {
         buildLockedPrice({ subAccountAmountDisplay: '0' }),
       ]),
     ).toBe('0');
+  });
+});
+
+describe('buildLockedPricePreviewSignature', () => {
+  it('调整续费价覆盖导致 renewalPriceDisplay 变化时签名必须变化', () => {
+    const before = buildLockedPricePreviewSignature([
+      buildLockedPrice({
+        subAccountAmountDisplay: '1000',
+        subAccountCount: 10,
+        renewalPriceDisplay: '1444',
+      }),
+    ]);
+    const after = buildLockedPricePreviewSignature([
+      buildLockedPrice({
+        subAccountAmountDisplay: '1000',
+        subAccountCount: 10,
+        renewalPriceDisplay: '1499',
+      }),
+    ]);
+
+    expect(after).not.toBe(before);
+  });
+
+  it('空快照与 undefined 得到同一签名', () => {
+    expect(buildLockedPricePreviewSignature([])).toBe(
+      buildLockedPricePreviewSignature(undefined),
+    );
   });
 });

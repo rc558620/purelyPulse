@@ -87,7 +87,7 @@ describe('errorReporting', () => {
   it('测试环境默认关闭上报，只保留结构化日志', () => {
     vi.stubEnv('VITE_ERROR_REPORT_API_PATH', '/api/client-errors');
     const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const sendBeaconSpy = vi.fn(() => true);
+    const sendBeaconSpy = vi.fn<typeof navigator.sendBeacon>(() => true);
     const fetchSpy = vi.fn(() => Promise.resolve(new Response(null, { status: 204 })));
     navigator.sendBeacon = sendBeaconSpy;
     global.fetch = fetchSpy;
@@ -105,7 +105,7 @@ describe('errorReporting', () => {
     vi.stubEnv('VITE_ERROR_REPORT_ENABLED', 'true');
     vi.stubEnv('VITE_ERROR_REPORT_API_PATH', '/api/client-errors');
     const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const sendBeaconSpy = vi.fn(() => true);
+    const sendBeaconSpy = vi.fn<typeof navigator.sendBeacon>(() => true);
     navigator.sendBeacon = sendBeaconSpy;
 
     const payload = reportGlobalError(new Error('beacon error'), {
@@ -148,7 +148,7 @@ describe('errorReporting', () => {
     vi.stubEnv('VITE_ERROR_REPORT_API_PATH', '/api/client-errors');
     vi.stubEnv('VITE_ERROR_REPORT_DEDUPE_WINDOW_MS', '30000');
     const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const sendBeaconSpy = vi.fn(() => true);
+    const sendBeaconSpy = vi.fn<typeof navigator.sendBeacon>(() => true);
     navigator.sendBeacon = sendBeaconSpy;
 
     reportGlobalError(new Error('duplicated error'), { source: 'window-error' });
@@ -164,7 +164,7 @@ describe('errorReporting', () => {
     vi.stubEnv('VITE_ERROR_REPORT_MAX_REPORTS', '1');
     vi.stubEnv('VITE_ERROR_REPORT_THROTTLE_WINDOW_MS', '60000');
     const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const sendBeaconSpy = vi.fn(() => true);
+    const sendBeaconSpy = vi.fn<typeof navigator.sendBeacon>(() => true);
     navigator.sendBeacon = sendBeaconSpy;
 
     reportGlobalError(new Error('first throttled error'), { source: 'http' });

@@ -287,7 +287,7 @@ const SetMembershipConfirmStep: React.FC<SetMembershipConfirmStepProps> = ({
           <label className={styles.fieldLabel} htmlFor="custom-membership-price">
             {amountFieldLabel}
             <span className={styles.fieldLabelSub}>
-              （单位：元，默认取后端配置 ¥{amountDefaultDisplay}；仅本次成交记账，续费按后台配置价）
+              （单位：元，默认取后端配置 ¥{amountDefaultDisplay}；仅本次成交记账，不影响续费价口径）
             </span>
           </label>
           <Input
@@ -321,8 +321,10 @@ const SetMembershipConfirmStep: React.FC<SetMembershipConfirmStepProps> = ({
                 </span>
               </div>
               <div className={styles.pricingPreviewSub}>
-                配置价 ¥{pricingPreview.configPriceDisplay} ＋ 子账号加价 ¥
-                {pricingPreview.subAccountAmountDisplay}；成交价不参与续费定价
+                {pricingPreview.overridePriceDisplay
+                  ? `配置价 ¥${pricingPreview.configPriceDisplay} / 议定价 ¥${pricingPreview.overridePriceDisplay}（取高）`
+                  : `配置价 ¥${pricingPreview.configPriceDisplay}`}
+                {' '}＋ 子账号加价 ¥{pricingPreview.subAccountAmountDisplay}；成交价不参与续费定价
               </div>
             </>
           ) : (

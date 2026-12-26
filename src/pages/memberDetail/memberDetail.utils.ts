@@ -69,6 +69,28 @@ const LEVEL_TO_PRICING_PLAN_ID: Partial<Record<MemberLevel, string>> = {
 };
 
 /**
+ * 续费价预览的依赖指纹。
+ *
+ * 签名为「快照影响续费价的所有字段」的拼接：补录 / 撤销子账号加价、重置锁定价、
+ * 重新设置会员等级，以及**调整续费价覆盖**都会改变续费价。改价只改
+ * `renewalPriceOverrideDisplay` / `renewalPriceDisplay`，成交价与子账号字段不变；
+ * 漏掉 `renewalPriceDisplay` 会让顶部续费价胶囊停留在操作前的旧价。
+ */
+export function buildLockedPricePreviewSignature(
+  lockedPrices: MemberLockedPrice[] | undefined,
+): string {
+  return (lockedPrices ?? [])
+    .map((item) => [
+      item.planId,
+      item.priceDisplay,
+      item.subAccountAmountDisplay ?? '',
+      item.subAccountCount ?? '',
+      item.renewalPriceDisplay ?? '',
+    ].join(':'))
+    .join(',');
+}
+
+/**
  * 取该会员**已补录**的子账号加价展示值（元），用于在子账号记录行里展示
  * 「N 个 = ¥xxx」。
  *

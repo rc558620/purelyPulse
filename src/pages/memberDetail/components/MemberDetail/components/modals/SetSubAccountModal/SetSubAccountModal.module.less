@@ -728,7 +728,7 @@
   flex-shrink: 0;
 }
 
-// 内联补录表单：数量 + 加价 + 确认/取消，一次只展开一行。
+// 内联补录表单：只读数量（镜像顶部配额）+ 加价 + 确认/取消，一次只展开一行。
 // width:100% 让它从摘要行掉下来独占一行，而不是被硬塞进摘要行里
 .lockedPriceBackfillForm {
   display: flex;
@@ -739,20 +739,57 @@
   padding-top: 0.2rem;
 }
 
-.lockedPriceBackfillInput {
-  width: 9rem;
+// 输入框外壳：边框 / 圆角 / 底色都在外壳上，内部只放输入与单位（前缀 ¥ / 后缀 个）
+.lockedPriceBackfillField {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
   height: 3.2rem;
   padding: 0 0.8rem;
   border-radius: 0.6rem;
   border: 1px solid rgba(148, 163, 184, 0.4);
   background: #fff;
-  color: @text-main;
-  font-size: 1.15rem;
 
-  &:focus {
-    outline: none;
+  &:focus-within {
     border-color: rgba(16, 185, 129, 0.6);
   }
+}
+
+// 数量镜像顶部配额输入框，只读不可改：视觉灰化区分「读数」与「可填项」
+.lockedPriceBackfillFieldReadOnly {
+  background: rgba(148, 163, 184, 0.08);
+  cursor: default;
+
+  &:focus-within {
+    border-color: rgba(148, 163, 184, 0.4);
+  }
+}
+
+.lockedPriceBackfillInput {
+  width: 6.4rem;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: @text-main;
+  font-size: 1.15rem;
+  outline: none;
+
+  &::placeholder {
+    color: @text-slate-400;
+  }
+
+  &:read-only {
+    cursor: default;
+  }
+}
+
+// 前缀 / 后缀单位（¥ / 个）
+.lockedPriceBackfillUnit {
+  flex-shrink: 0;
+  color: @text-slate-400;
+  font-size: 1.15rem;
+  user-select: none;
 }
 
 // 补录表单内的按钮对：与输入框同高、同圆角，确认/取消必须成对等大——

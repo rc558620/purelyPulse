@@ -18,7 +18,11 @@ import {
 } from '@pages/memberDetail/components/MemberDetailIcons/MemberDetailIcons';
 import { LEVEL_LABEL, STATUS_LABEL } from '@pages/memberList/memberList.constants';
 import type { MemberDetail, MemberLevel } from '@pages/memberList/memberList.types';
-import { formatMemberDate, formatMemberRelativeTime } from '../../../../../memberDetail.utils';
+import {
+  buildLockedPricePreviewSignature,
+  formatMemberDate,
+  formatMemberRelativeTime,
+} from '../../../../../memberDetail.utils';
 import pageStyles from '../../../../../memberDetail.module.less';
 import styles from './MemberDetailHeroSection.module.less';
 
@@ -80,17 +84,11 @@ const MemberDetailHeroSection: React.FC<MemberDetailHeroSectionProps> = React.me
   // 前端不做任何金额运算，只把后端返回的字符串渲染出来。
   const [renewalPricing, setRenewalPricing] = useState<MemberPricingPreview | null>(null);
 
-  // 续费价 = 配置价 + 子账号加价，后两者都在成交价快照里。补录 / 撤销子账号加价、
-  // 重置锁定价、重新设置会员等级都会改写快照，而 member.id 与档位都没变——
-  // 只依赖 id + level 会让胶囊一直停在操作前的旧价，与页面上的快照卡片自相矛盾
-  const lockedPriceSignature = (member.lockedPrices ?? [])
-    .map((item) => [
-      item.planId,
-      item.priceDisplay,
-      item.subAccountAmountDisplay ?? '',
-      item.subAccountCount ?? '',
-    ].join(':'))
-    .join(',');
+  // 续费价 = max(配置价, 议定价) + 子账号加价，后几项都在成交价快照里。
+  // 补录 / 撤销子账号加价、重置锁定价、重新设置会员等级、调整续费价覆盖都会改写快照，
+  // 而 member.id 与档位都没变——只依赖 id + level 会让胶囊一直停在操作前的旧价，
+  // 与页面上的快照卡片自相矛盾（改价只改 renewalPriceDisplay，必须纳入签名）
+  const lockedPriceSignature = buildLockedPricePreviewSignature(member.lockedPrices);
 
   useEffect(() => {
     // 免费会员没有定价可言，后端只会回一份全零占位，不必多发一次请求；
@@ -117,9 +115,11 @@ const MemberDetailHeroSection: React.FC<MemberDetailHeroSectionProps> = React.me
     };
   }, [member.id, memberLevel, lockedPriceSignature]);
 
-  // 续费价 = 配置价 + 子账号加价；成交价不参与定价，只在有值时顺带说明
+  // 续费价 = max(配置价, 议定价) + 子账号加价；成交价不参与定价，只在有值时顺带说明
   const renewalFormulaText = renewalPricing
-    ? `配置价 ¥${renewalPricing.configPriceDisplay}`
+    ? `${renewalPricing.overridePriceDisplay
+      ? `配置价 ¥${renewalPricing.configPriceDisplay} / 议定价 ¥${renewalPricing.overridePriceDisplay}（取高）`
+      : `配置价 ¥${renewalPricing.configPriceDisplay}`}`
       + ` + 子账号加价 ¥${renewalPricing.subAccountAmountDisplay}`
       + ` = ¥${renewalPricing.renewalPriceDisplay}`
       + `${renewalPricing.dealPriceDisplay === null
@@ -169,7 +169,7 @@ const MemberDetailHeroSection: React.FC<MemberDetailHeroSectionProps> = React.me
             </span>
             {/* 会员到期：紧跟账号状态，同属「当前会员身份」这一组 */}
             {membershipExpiryText ? (
-              <span className={cx(pageStyles.heroMembershipExpiry, membershipExpiryText === '永久有效' && pageStyles.heroMembershipExpiryLifetime)}>
+              <span className={pageStyles.heroMembershipExpiry}>
                 {membershipExpiryText}
               </span>
             ) : null}

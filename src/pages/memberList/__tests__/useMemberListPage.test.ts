@@ -25,6 +25,7 @@ const buildMember = (id: string): MemberListItem => ({
   totalRechargedDisplay: '0',
   registeredAt: 1,
   lastActiveAt: 1,
+  isOnline: false,
 });
 
 const buildPageResult = (overrides: Partial<MemberListPageResult> = {}): MemberListPageResult => ({

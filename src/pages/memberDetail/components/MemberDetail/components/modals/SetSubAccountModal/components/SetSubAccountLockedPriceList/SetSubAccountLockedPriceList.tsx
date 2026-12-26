@@ -10,6 +10,8 @@ import type { MemberLockedPrice } from '@pages/memberList/memberList.pricing.typ
 interface SetSubAccountLockedPriceListProps {
   /** 已归一化的成交价快照（未锁价时为空数组） */
   lockedPrices: MemberLockedPrice[];
+  /** 弹窗顶部当前选中的子账号配额；补录表单的数量只读镜像它 */
+  quotaCount: number;
   isSubmitting: boolean;
   isBackfillingSubAccount: boolean;
   /** 补录提交回调；未提供时列表只读 */
@@ -18,11 +20,12 @@ interface SetSubAccountLockedPriceListProps {
 
 const SetSubAccountLockedPriceList: React.FC<SetSubAccountLockedPriceListProps> = ({
   lockedPrices,
+  quotaCount,
   isSubmitting,
   isBackfillingSubAccount,
   onBackfillSubAccountAmount,
 }) => {
-  const form = useSubAccountBackfillForm({ onBackfillSubAccountAmount });
+  const form = useSubAccountBackfillForm({ onBackfillSubAccountAmount, quotaCount });
   const canBackfill = Boolean(onBackfillSubAccountAmount);
 
   if (!isNonEmptyArray(lockedPrices)) {
@@ -31,19 +34,28 @@ const SetSubAccountLockedPriceList: React.FC<SetSubAccountLockedPriceListProps> 
     );
   }
 
+  const hasRealDeal = lockedPrices.some((item) => item.isDealLocked !== false);
+
   return (
-    <ul className={styles.lockedPriceList}>
-      {lockedPrices.map((item) => (
-        <SetSubAccountLockedPriceItem
-          key={item.planId}
-          item={item}
-          form={form}
-          canBackfill={canBackfill}
-          isSubmitting={isSubmitting}
-          isBackfillingSubAccount={isBackfillingSubAccount}
-        />
-      ))}
-    </ul>
+    <>
+      {hasRealDeal ? null : (
+        <span className={styles.lockedPriceDesc}>
+          当前未锁价，下次成交按当时套餐价锁定
+        </span>
+      )}
+      <ul className={styles.lockedPriceList}>
+        {lockedPrices.map((item) => (
+          <SetSubAccountLockedPriceItem
+            key={item.planId}
+            item={item}
+            form={form}
+            canBackfill={canBackfill}
+            isSubmitting={isSubmitting}
+            isBackfillingSubAccount={isBackfillingSubAccount}
+          />
+        ))}
+      </ul>
+    </>
   );
 };
 

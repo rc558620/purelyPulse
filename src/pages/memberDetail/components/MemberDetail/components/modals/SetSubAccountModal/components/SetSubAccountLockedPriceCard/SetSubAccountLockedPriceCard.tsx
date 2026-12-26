@@ -9,6 +9,8 @@ import type { MemberLockedPrice } from '@pages/memberList/memberList.pricing.typ
 
 interface SetSubAccountLockedPriceCardProps {
   lockedPrices: MemberLockedPrice[];
+  /** 弹窗顶部当前选中的子账号配额；补录表单的数量只读镜像它 */
+  quotaCount: number;
   /** 年 / 永久会员才存在「补录」的必要 */
   isEligible: boolean;
   isSubmitting: boolean;
@@ -22,6 +24,7 @@ interface SetSubAccountLockedPriceCardProps {
 
 const SetSubAccountLockedPriceCard: React.FC<SetSubAccountLockedPriceCardProps> = ({
   lockedPrices,
+  quotaCount,
   isEligible,
   isSubmitting,
   isResettingLockedPrice,
@@ -78,19 +81,20 @@ const SetSubAccountLockedPriceCard: React.FC<SetSubAccountLockedPriceCardProps> 
       <div className={styles.lockedPriceText}>
         <SetSubAccountLockedPriceList
           lockedPrices={lockedPrices}
+          quotaCount={quotaCount}
           isSubmitting={isSubmitting}
           isBackfillingSubAccount={isBackfillingSubAccount}
           onBackfillSubAccountAmount={onBackfillSubAccountAmount}
         />
         {hasPendingBackfill ? (
           <span className={styles.lockedPriceWarning}>
-            年 / 永久档位尚未补录子账号加价：续费价会按纯配置价收取，
+            年 / 永久档位尚未补录子账号加价：续费价不会计入子账号部分，
             客户实际拥有子账号权益，这部分等于白送
           </span>
         ) : null}
         <span className={styles.lockedPriceDesc}>
-          续费价 = 当前配置价 + 子账号加价；成交价只作记账，不影响续费。
-          重置只清除成交记录（下次成交时重新记录），已议定的续费价会保留
+          续费价 = max(当前配置价, 议定价) + 子账号加价；成交价只作记账，不影响续费。
+          重置会清除成交记录与子账号加价（下次成交时重新记录），已议定的续费价会保留
         </span>
       </div>
     </div>

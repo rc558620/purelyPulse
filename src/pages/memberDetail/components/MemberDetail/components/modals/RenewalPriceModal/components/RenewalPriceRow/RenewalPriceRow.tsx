@@ -59,6 +59,7 @@ const RenewalPriceRow: React.FC<RenewalPriceRowProps> = React.memo(({
   onClear,
 }) => {
   const hasOverride = !isClearedInput(value);
+  const hasPricedOverride = item.overridePriceDisplay !== null;
   const badgeState = resolveRenewalBadgeState(item, value);
   const hasSurcharge =
     isSubAccountPlan(item.planId) && isPositiveDisplayAmount(item.subAccountAmountDisplay);
@@ -82,11 +83,19 @@ const RenewalPriceRow: React.FC<RenewalPriceRowProps> = React.memo(({
         ) : null}
       </div>
 
-      {/* 现状：配置价 [± 子账号加价] = 现续费价，全部来自后端，前端只做拼装展示 */}
+      {/* 现状：max(配置价, 议定价) [＋ 子账号加价] = 现续费价，全部来自后端，前端只做拼装展示 */}
       <div className={styles.factRow}>
         <span className={styles.fact}>
           配置价 <strong>¥{item.configPriceDisplay}</strong>
         </span>
+        {hasPricedOverride ? (
+          <>
+            <span className={styles.factOperator}>/</span>
+            <span className={styles.fact}>
+              议定价 <strong>¥{item.overridePriceDisplay}</strong>（取高）
+            </span>
+          </>
+        ) : null}
         {hasSurcharge ? (
           <>
             <span className={styles.factOperator}>+</span>

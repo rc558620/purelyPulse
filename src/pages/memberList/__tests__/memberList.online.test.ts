@@ -97,6 +97,8 @@ const fetchList = async (
     expiry: 'all',
     pendingSubAccountBackfill: false,
     renewalPriceAdjusted: false,
+    sortBy: 'default',
+    sortOrder: 'desc',
   }, page);
 
   return members;
@@ -173,6 +175,8 @@ describe('会员列表分页映射', () => {
       expiry: 'all',
       pendingSubAccountBackfill: false,
       renewalPriceAdjusted: false,
+      sortBy: 'default',
+      sortOrder: 'desc',
     }, 2);
 
     expect(result.total).toBe(12);
@@ -201,6 +205,8 @@ describe('会员列表分页映射', () => {
       expiry: 'all',
       pendingSubAccountBackfill: false,
       renewalPriceAdjusted: false,
+      sortBy: 'default',
+      sortOrder: 'desc',
     }, 1);
 
     expect(result.hasMore).toBe(true);

@@ -44,6 +44,11 @@ export interface MemberLockedPrice {
   sourceLabel: string;
   /** 锁定时点（ms）。 */
   lockedAt: number;
+  /**
+   * 是否来自真实成交；false 表示成交分量已重置、仅承载子账号加价配置，
+   * 展示时不显示成交价与来源。缺省按 true 处理（兼容旧后端）。
+   */
+  isDealLocked?: boolean;
 }
 
 /**
@@ -103,6 +108,8 @@ export interface MemberPricingPreview {
   targetPlanId: string | null;
   /** 当前配置价（不含子账号） */
   configPriceDisplay: string;
+  /** 该档位当前的议定价（续费价覆盖）；null 表示未议定 */
+  overridePriceDisplay: string | null;
   /** 参与定价的子账号加价 */
   subAccountAmountDisplay: string;
   /** ★ 下次续费价 = max(配置价, 议定价) + 子账号加价 */

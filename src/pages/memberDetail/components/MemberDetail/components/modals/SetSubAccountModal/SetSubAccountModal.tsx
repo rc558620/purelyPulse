@@ -1,5 +1,5 @@
 // SetSubAccountModal：编排子账号配额弹窗状态与提交流程。
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import SetSubAccountCapabilityCard from './components/SetSubAccountCapabilityCard/SetSubAccountCapabilityCard';
 import SetSubAccountChangeBanner from './components/SetSubAccountChangeBanner/SetSubAccountChangeBanner';
 import SetSubAccountEligibilityBanner from './components/SetSubAccountEligibilityBanner/SetSubAccountEligibilityBanner';
@@ -16,6 +16,17 @@ import type { SetSubAccountModalProps } from './SetSubAccountModal.types';
 /** ESC 关闭：与 aria-modal 配套的键盘退出通路。 */
 const ESCAPE_KEY = 'Escape';
 
+/** 当前会员等级 → 子账号加价所属档位（永久与年度都支持子账号加价）。 */
+const CURRENT_SUB_ACCOUNT_PLAN_ID: Partial<Record<string, string>> = {
+  annual: 'yearly',
+  lifetime: 'lifetime',
+};
+
+const SUB_ACCOUNT_PLAN_NAMES: Record<string, string> = {
+  yearly: '年度会员',
+  lifetime: 'AGES会员',
+};
+
 const SetSubAccountModal: React.FC<SetSubAccountModalProps> = ({
   member,
   currentLevel,
@@ -28,11 +39,43 @@ const SetSubAccountModal: React.FC<SetSubAccountModalProps> = ({
   isBackfillingSubAccount = false,
   onBackfillSubAccountAmount,
 }) => {
-  const isEligible = currentLevel === 'annual' || currentLevel === 'lifetime';
+  // 以实时能力快照为准：会员到期 / 降级月季后即使等级标签仍显示原档位，
+  // 也不再允许配置子账号（后端会按实时权益拒绝）
+  const isEligible =
+    currentCapability?.subAccountEligible ??
+    (currentLevel === 'annual' || currentLevel === 'lifetime');
   const initialQuota = isEligible ? (currentCapability?.subAccountQuota ?? 0) : 0;
   // 成交价快照：让运营看得到「当前是什么价、子账号加价补录了没有」，
   // 而不只是一个重置按钮
-  const lockedPrices = member.lockedPrices ?? [];
+  const lockedPrices = useMemo(() => member.lockedPrices ?? [], [member.lockedPrices]);
+  // 年 / 永久会员即使没有成交快照（如重置后被清空 / 从未成交），
+  // 也必须始终给出当前档位的子账号加价输入框，否则运营无法配置这部分续费价
+  const editableLockedPrices = useMemo(() => {
+    if (!isEligible) {
+      return lockedPrices;
+    }
+
+    const currentPlanId = CURRENT_SUB_ACCOUNT_PLAN_ID[currentLevel];
+    if (!currentPlanId || lockedPrices.some((item) => item.planId === currentPlanId)) {
+      return lockedPrices;
+    }
+
+    return [
+      ...lockedPrices,
+      {
+        planId: currentPlanId,
+        planName: SUB_ACCOUNT_PLAN_NAMES[currentPlanId] ?? currentPlanId,
+        priceDisplay: '',
+        subAccountAmountDisplay: null,
+        subAccountCount: initialQuota > 0 ? initialQuota : null,
+        renewalPriceDisplay: null,
+        source: 'admin' as const,
+        sourceLabel: '',
+        lockedAt: 0,
+        isDealLocked: false,
+      },
+    ];
+  }, [currentLevel, initialQuota, isEligible, lockedPrices]);
 
   const {
     selectedQuota,
@@ -57,15 +100,17 @@ const SetSubAccountModal: React.FC<SetSubAccountModalProps> = ({
   }, [isSubmitting, onClose]);
 
   const handleConfirm = useCallback(async (): Promise<void> => {
-    if (isSubmitting) {
+    if (isSubmitting || !isEligible || !isQuotaChanged) {
       return;
     }
 
     await Promise.resolve(onConfirm(selectedQuota));
-  }, [isSubmitting, onConfirm, selectedQuota]);
+  }, [isEligible, isQuotaChanged, isSubmitting, onConfirm, selectedQuota]);
 
 
-  const isConfirmDisabled = isSubmitting || (!isEligible && selectedQuota > 0);
+  // 不适用会员（已到期/降级月季）或配额无变化时禁止提交：
+  // 到期会员的展示额度是归零后的 0，误提交会把库里原有权额清空并吊销子账号
+  const isConfirmDisabled = isSubmitting || !isEligible || !isQuotaChanged;
 
   return (
     <div
@@ -101,7 +146,8 @@ const SetSubAccountModal: React.FC<SetSubAccountModalProps> = ({
 
           {onResetLockedPrice ? (
             <SetSubAccountLockedPriceCard
-              lockedPrices={lockedPrices}
+              lockedPrices={editableLockedPrices}
+              quotaCount={selectedQuota}
               isEligible={isEligible}
               isSubmitting={isSubmitting}
               isResettingLockedPrice={isResettingLockedPrice}

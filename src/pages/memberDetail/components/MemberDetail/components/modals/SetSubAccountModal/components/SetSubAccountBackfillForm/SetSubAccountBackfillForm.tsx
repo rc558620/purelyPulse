@@ -1,10 +1,10 @@
-// SetSubAccountBackfillForm：补录子账号加价的内联表单（数量 + 加价 + 确认 / 取消）。
+// SetSubAccountBackfillForm：补录子账号加价的内联表单（只读数量 + 加价 + 确认 / 取消）。
 import React from 'react';
 import { cx } from '@utils/utils';
 import styles from '../../SetSubAccountModal.module.less';
 
 interface SetSubAccountBackfillFormProps {
-  /** 子账号数量输入值；留空表示本次不动数量 */
+  /** 只读的子账号数量展示值：镜像顶部配额输入框，此处仅展示不可编辑 */
   countValue: string;
   /** 子账号加价输入值；留空提交表示撤销补录 */
   amountValue: string;
@@ -13,7 +13,6 @@ interface SetSubAccountBackfillFormProps {
   isAmountValid: boolean;
   isSubmitting: boolean;
   isBackfillingSubAccount: boolean;
-  onCountChange: (value: string) => void;
   onAmountChange: (value: string) => void;
   onSubmit: () => void;
   onCancel: () => void;
@@ -26,7 +25,6 @@ const SetSubAccountBackfillForm: React.FC<SetSubAccountBackfillFormProps> = ({
   isAmountValid,
   isSubmitting,
   isBackfillingSubAccount,
-  onCountChange,
   onAmountChange,
   onSubmit,
   onCancel,
@@ -39,24 +37,29 @@ const SetSubAccountBackfillForm: React.FC<SetSubAccountBackfillFormProps> = ({
 
   return (
     <div className={styles.lockedPriceBackfillForm}>
-      <input
-        type="text"
-        inputMode="numeric"
-        className={styles.lockedPriceBackfillInput}
-        placeholder="数量"
-        aria-label="子账号数量"
-        value={countValue}
-        onChange={(event) => onCountChange(event.target.value)}
-      />
-      <input
-        type="text"
-        inputMode="decimal"
-        className={styles.lockedPriceBackfillInput}
-        placeholder="加价（元）"
-        aria-label="子账号加价"
-        value={amountValue}
-        onChange={(event) => onAmountChange(event.target.value)}
-      />
+      <div className={cx(styles.lockedPriceBackfillField, styles.lockedPriceBackfillFieldReadOnly)}>
+        <input
+          type="text"
+          className={styles.lockedPriceBackfillInput}
+          placeholder="数量"
+          aria-label="子账号数量"
+          value={countValue}
+          readOnly
+        />
+        <span className={styles.lockedPriceBackfillUnit}>个</span>
+      </div>
+      <div className={styles.lockedPriceBackfillField}>
+        <span className={styles.lockedPriceBackfillUnit}>¥</span>
+        <input
+          type="text"
+          inputMode="decimal"
+          className={styles.lockedPriceBackfillInput}
+          placeholder="加价"
+          aria-label="子账号加价"
+          value={amountValue}
+          onChange={(event) => onAmountChange(event.target.value)}
+        />
+      </div>
       <button
         type="button"
         className={submitBtnClassName}
