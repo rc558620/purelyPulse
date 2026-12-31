@@ -18,3 +18,13 @@
  * 会被全部判为新客并重新扣额度。
  */
 export const NEW_CUSTOMER_QUOTA_ENABLED = false;
+
+/**
+ * 群发短信（短信余额与平台赠送）功能是否启用。
+ *
+ * false（当前）= 功能已下线：首页「群发短信」快捷入口不展示、群发短信管理页路由
+ * 重定向到首页，但页面、组件与 service 代码全部保留，便于后续恢复。
+ *
+ * 恢复方式：把本常量改为 true，并同步把后端 `SMS_BROADCAST_ENABLED` 设为 true 重启后端。
+ */
+export const SMS_BROADCAST_ENABLED = false;

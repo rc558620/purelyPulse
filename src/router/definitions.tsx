@@ -9,7 +9,7 @@ import ProtectedRoute from '@components/business/ProtectedRoute';
 import { isAuthenticated } from '@pages/login/shared/authSession';
 import { ROUTE_PATHS } from './paths';
 import { pages } from './pages';
-import { NEW_CUSTOMER_QUOTA_ENABLED } from '@constants/featureFlags';
+import { NEW_CUSTOMER_QUOTA_ENABLED, SMS_BROADCAST_ENABLED } from '@constants/featureFlags';
 import type { AppRouteDefinition, RouteWrapper } from './types';
 
 const withAuthGuard: RouteWrapper = (page) => (
@@ -47,5 +47,9 @@ export const routeDefinitions: AppRouteDefinition[] = [
     { path: ROUTE_PATHS.memberRecords, page: pages.memberRecords, wrap: withAuthGuard },
     { path: ROUTE_PATHS.banManagement, page: pages.banManagement, wrap: withAuthGuard },
     { path: ROUTE_PATHS.membershipSettings, page: pages.membershipSettings, wrap: withAuthGuard },
-    { path: ROUTE_PATHS.smsBroadcast, page: pages.smsBroadcast, wrap: withAuthGuard },
+    // 群发短信管理页：功能已下线时不注册页面路由（页面与懒加载定义均保留，便于后续恢复），
+    // 保留重定向避免无 catch-all 路由时直接打开收藏地址白屏。
+    ...(SMS_BROADCAST_ENABLED
+        ? [{ path: ROUTE_PATHS.smsBroadcast, page: pages.smsBroadcast, wrap: withAuthGuard }]
+        : [{ path: ROUTE_PATHS.smsBroadcast, element: <Navigate to={ROUTE_PATHS.home} replace /> }]),
 ];

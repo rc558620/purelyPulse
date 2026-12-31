@@ -3,7 +3,7 @@ import { memo } from 'react';
 import { cx, isNonEmptyArray, safeNum } from '@utils/utils';
 import { ROUTE_PATHS } from '../../../../router/paths';
 import { IconHomeBan, IconHomeBeans, IconHomeGrid, IconHomeMemberList, IconHomeMemberRecords, IconHomeMembershipSettings, IconHomeNewCustomerQuota, IconHomePayout, IconHomePoints, IconHomeReview, IconHomeSmsBroadcast } from '../HomeIcons/HomeIcons';
-import { NEW_CUSTOMER_QUOTA_ENABLED } from '@constants/featureFlags';
+import { NEW_CUSTOMER_QUOTA_ENABLED, SMS_BROADCAST_ENABLED } from '@constants/featureFlags';
 import styles from './HomeQuickNavSection.module.less';
 
 type HomeQuickNavTone = 'green' | 'purple' | 'amber' | 'blue' | 'red' | 'teal' | 'indigo' | 'cyan' | 'violet';
@@ -35,6 +35,16 @@ const NEW_CUSTOMER_QUOTA_NAV_ITEM: HomeQuickNavItemConfig = {
   icon: 'newCustomerQuota',
 };
 
+/** 群发短信入口：功能下线期不展示（后端关闭期已拦截赠送与群发） */
+const SMS_BROADCAST_NAV_ITEM: HomeQuickNavItemConfig = {
+  title: '群发短信',
+  desc: '短信余额与赠送',
+  ariaLabel: '群发短信管理',
+  path: ROUTE_PATHS.smsBroadcast,
+  tone: 'violet',
+  icon: 'smsBroadcast',
+};
+
 const QUICK_NAV_ITEMS: HomeQuickNavItemConfig[] = [
   { title: '打款管理', desc: '合伙人收益发放', ariaLabel: '合伙人打款管理', path: ROUTE_PATHS.partnerPayout, tone: 'green', icon: 'payout' },
   { title: '申请审核', desc: '合伙人申请处理', ariaLabel: '合伙人申请审核', path: ROUTE_PATHS.partnerReview, tone: 'purple', icon: 'review', showPendingBadge: true, showPulseDot: true },
@@ -45,7 +55,7 @@ const QUICK_NAV_ITEMS: HomeQuickNavItemConfig[] = [
   { title: '会员管理', desc: '会员套餐价格设置', ariaLabel: '会员管理', path: ROUTE_PATHS.membershipSettings, tone: 'green', icon: 'membershipSettings' },
   { title: '会员记录', desc: '充值 / 等级 / 续费 / 子账号记录', ariaLabel: '会员记录管理', path: ROUTE_PATHS.memberRecords, tone: 'indigo', icon: 'memberRecords' },
   { title: '会员列表', desc: '查看与管理全部会员', ariaLabel: '会员列表', path: ROUTE_PATHS.memberList, tone: 'teal', icon: 'memberList' },
-  { title: '群发短信', desc: '短信余额与赠送', ariaLabel: '群发短信管理', path: ROUTE_PATHS.smsBroadcast, tone: 'violet', icon: 'smsBroadcast' },
+  ...(SMS_BROADCAST_ENABLED ? [SMS_BROADCAST_NAV_ITEM] : []),
 ];
 
 const getQuickNavItemToneClassName = (tone: HomeQuickNavTone): string => {
